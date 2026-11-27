@@ -1,0 +1,213 @@
+---
+title: "Corporate Innovation and Future Stock Returns"
+author: "Xi Cheng, Zhou Zhengyu, and Xie Hongyi"
+subtitle: "ACCT 3112 · Accounting Data Management and Analytics"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+    toc_depth: 2
+    theme: cosmo
+---
+
+```{r report-setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+```{r report-models, child="project_models.Rmd"}
+```
+
+[Personal website](https://xiehxcc0219.github.io/) · [GitHub repository](https://github.com/Xiehxcc0219/corporate-innovation-stock-returns) · [Poster PDF](project_poster.pdf)
+
+## Introduction
+
+Patents provide two ways to measure corporate innovation. Grant counts show
+how much patenting a company does. Citations from later patents show whether
+other patents refer to that work. We ask whether companies with more granted
+patents have higher future stock returns. We then test whether early citations
+are associated with future returns after we account for patent quantity.
+
+The main analysis compares future market-adjusted returns across patent
+count groups and estimates the association with patent quantity after
+controlling for firm size, profitability, and grant year.
+
+## Data and Sample Construction
+
+We combine U.S. patent grants and patent-company links from WRDS with
+Compustat financial data and CRSP stock returns. The patent file contains
+2,682,379 unique grants from 2011 to 2019. The linking table contains
+1,469,772 distinct patent-company pairs. We retain all patent types. A patent
+linked to several companies is counted once per linked company and flagged.
+Company-years without a patent link have an unknown patent count and are
+excluded from the main analysis.
+
+We retain standard consolidated industrial-format Compustat records in USD
+with positive total assets and nonmissing operating income. If several
+financial year-ends fall in the same calendar year, we use the latest. We
+assume the data become available six calendar months after the financial
+year-end and require availability by June 30 of the following year.
+Firm size is log total assets. Operating profitability is operating income
+after depreciation divided by total assets.
+
+```{r sample-table}
+samples <- data.frame(
+  Sample = c("Financial company-years", "With usable 12-month returns",
+             "With usable 12-month returns and matched patents",
+             "With usable 12-month returns and complete citation coverage"),
+  Company_years = c(n_base, n_return, n_b, n_c)
+)
+knitr::kable(samples, format = "html",
+             col.names = c("Sample", "Company-years"),
+             align = c("l", "r"),
+             caption = "Sample construction.")
+```
+
+The main sample contains `r n_b` company-years from `r n_b_firm` companies.
+Each company-year has at least one linked patent and a complete 12-month
+return window.
+## Descriptive Statistics
+
+```{r descriptive-table}
+vars <- b[c("patent_count", "log_patents_observed", "firm_size",
+            "profitability", "car")]
+desc <- data.frame(
+  Variable = c("Patent count", "Log(1 + patent count)", "Log total assets",
+               "Operating profitability", "Market-adjusted CAR"),
+  N = n_b, Mean = sapply(vars, mean), SD = sapply(vars, sd),
+  Median = sapply(vars, median), row.names = NULL
+)
+knitr::kable(desc, format = "html",
+             align = c("l", "r", "r", "r", "r"),
+             digits = 3, caption = "Descriptive statistics for the main sample.")
+```
+
+Patent counts are right-skewed. The mean is `r sprintf("%.1f", mean(b$patent_count))`
+and the median is `r median(b$patent_count)`. The main sample has mean CAR of
+`r sprintf("%.2f", 100 * mean(b$car))` percent and median CAR of
+`r sprintf("%.2f", 100 * median(b$car))` percent. Profitability and CAR are
+reported as ratios in the table. We retain extreme profitability observations.
+
+## Return Measurement
+
+For grants in year \(t\), we identify the CRSP security using the
+Compustat–CRSP link in effect on June 30 of year \(t+1\). We then measure
+returns from July of year \(t+1\) through June of year \(t+2\).
+For each month, we subtract the CRSP value-weighted market return from the
+stock return. We sum those differences to obtain market-adjusted cumulative
+abnormal return (CAR).
+
+For a security that delists, the prepared return data use the CRSP delisting
+return for the delisting month and end the window there. The primary analysis
+requires 12 usable monthly returns. As a sensitivity check, we allow windows
+ending early at delisting when all required monthly returns are available.
+
+## Empirical Approach
+
+We group company-years into one patent, two to five patents, and six or more
+patents. The groups summarize the unadjusted return differences. In the
+regressions, we use \(\log(1+\text{patent count})\) because patent counts
+are skewed. We use `lm()` in R to estimate the unadjusted and adjusted
+specifications on the same observations. The adjusted model adds log total
+assets, operating profitability, and grant-year indicators.
+## Main Results
+
+```{r report-bars, fig.width=6.4, fig.height=2.7, fig.align="center", out.width="85%", fig.cap="Mean market-adjusted CAR by granted patent count in the 12-month main sample."}
+par(mar = c(2.5, 4.3, 1.1, 0.7), mgp = c(2.7, 0.7, 0),
+    col.axis = "#153753", col.lab = "#153753")
+y <- 100 * grp_car
+bars <- barplot(y, names.arg = names(y), ylim = c(0, 6),
+                col = c("#95BDDF", "#4B8ABC", "#215585"), border = NA,
+                ylab = "Mean market-adjusted CAR (%)", las = 1)
+text(bars, y + 0.3, sprintf("%.2f%%", y), font = 2, col = "#153753")
+```
+
+The three patent groups contain `r format(grp_n[1], big.mark = ",")`,
+`r format(grp_n[2], big.mark = ",")`, and
+`r format(grp_n[3], big.mark = ",")` company-years, respectively. Median
+CAR also increases across the three groups, from
+`r sprintf("%.2f", 100 * grp_median[1])` percent to
+`r sprintf("%.2f", 100 * grp_median[2])` percent and then
+`r sprintf("%.2f", 100 * grp_median[3])` percent.
+
+```{r main-table}
+main <- data.frame(
+  Specification = c("Unadjusted", "Adjusted", "Adjusted, shorter windows allowed"),
+  Company_years = c(n_b, n_b, format(nobs(m_b_ext), big.mark = ",")),
+  Estimate = c(b_raw, b_adj, b_ext),
+  SE = c(summary(m_b0)$coefficients["log_patents_observed", "Std. Error"],
+         summary(m_b)$coefficients["log_patents_observed", "Std. Error"],
+         summary(m_b_ext)$coefficients["log_patents_observed", "Std. Error"])
+)
+knitr::kable(main, format = "html",
+             digits = 4,
+             align = c("l", "r", "r", "r"),
+             col.names = c("Specification", "Company-years", "Estimate", "OLS SE"),
+             caption = "Coefficients on log(1 + patent count). CAR is in decimal units.")
+```
+
+The patent count coefficient is positive in both primary models. After
+adjustment, a one-unit increase in log(1 + patent count) is associated with
+`r sprintf("%.2f", 100 * b_adj)` percentage points higher CAR. Allowing
+shorter windows adds `r format(nrow(short), big.mark = ",")` company-years
+and produces a slightly larger positive estimate. The shorter windows measure
+returns over different lengths.
+## Additional Analysis
+
+For each target patent, we count distinct U.S. citing patents granted after
+its grant date and through its six-month anniversary. The citing patent's
+grant date approximates when the citation became public. We record zero
+when a complete window contains no qualifying citation. We average these
+counts across linked patents in a company-year after requiring complete
+coverage for each patent. The citation analysis covers 2011–2018 grants
+and leaves 2019 citation values missing.
+
+The citation sample contains `r n_c` company-years from
+`r format(n_firm, big.mark = ",")` companies with complete return windows.
+`r sprintf("%.1f", pct_cited)` percent of these company-years have at least
+one qualifying citation. Both regression columns use those same observations.
+
+```{r additional-table}
+additional <- data.frame(
+  Term = c("Log(1 + patent count)", "Mean six-month citations per patent",
+           "Firm size", "Operating profitability", "Grant-year indicators",
+           "Company-years", "R-squared"),
+  Quantity = c(sprintf("%.4f", b0), "",
+               sprintf("%.4f", coef(m0)[c("firm_size", "profitability")]),
+               "Yes", n_c, sprintf("%.4f", summary(m0)$r.squared)),
+  Quantity_and_citations = c(sprintf("%.4f", c(b1, cite[1])),
+                             sprintf("%.4f", coef(m1)[c("firm_size", "profitability")]),
+                             "Yes", n_c, sprintf("%.4f", summary(m1)$r.squared))
+)
+knitr::kable(additional, format = "html",
+             col.names = c("Term", "(1) Quantity", "(2) Quantity and citations"),
+             align = c("l", "r", "r"),
+             caption = "Citation regressions. CAR is in decimal units.")
+```
+
+The average citation coefficient is `r est` with a conventional OLS p-value
+of `r pval`. Its 95 percent confidence interval
+`r sprintf("[%.4f, %.4f]", cite_ci[1], cite_ci[2])` includes zero. The
+patent-count coefficient changes from `r sprintf("%.4f", b0)` to
+`r sprintf("%.4f", b1)` when we add citations.
+
+## Discussion and Conclusion
+
+More granted patents are associated with higher subsequent CAR in the
+matched patent sample. We find little evidence that early citations add
+explanatory power after accounting for patent quantity and the controls.
+A six-month window can miss influence that develops slowly, and patent-company
+matching can introduce measurement error. We also assume a six-month
+financial reporting lag when comparing firms. These estimates describe
+associations for company-years with matched patents and usable stock returns.
+A test of mispricing would need to separate expected risk compensation
+from the return differences observed here.
+
+## Data Sources and Reproduction
+
+Sources are *US Patents by WRDS* (Patents, Compustat Link, and Citations),
+S&P Global Market Intelligence's *Compustat North America*, and CRSP's
+*U.S. Stock and Indexes* and *CRSP/Compustat Merged*, accessed through WRDS.
+
+Both R Markdown files reproduce the post-merge sample counts, estimates,
+tables, and figures from the same company-year RDS. The upstream patent and
+link counts come from Part A's preparation report.

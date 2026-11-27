@@ -1,0 +1,55 @@
+```{r project-models, include=FALSE}
+ab <- readRDS("part_abc_company_year_candidates.rds")
+stopifnot(!anyDuplicated(ab[c("gvkey", "patent_year")]))
+
+# Use the same complete-window sample as the revised Parts A and B.
+n_base <- format(nrow(ab), big.mark = ",")
+n_return <- format(sum(ab$return_usable), big.mark = ",")
+ext <- ab[which(ab$patent_count > 0 & is.finite(ab$car)), ]
+b <- ext[which(ext$return_usable), ]
+short <- ext[which(!ext$return_usable), ]
+stopifnot(all(b$patent_link_found), all(b$months_required == 12),
+          all(b$months_with_return == 12), all(short$months_required < 12),
+          all(short$months_with_return == short$months_required))
+m_b0 <- lm(car ~ log_patents_observed, data = b, na.action = na.fail)
+m_b <- lm(car ~ log_patents_observed + firm_size + profitability +
+            factor(patent_year), data = b, na.action = na.fail)
+m_b_ext <- lm(car ~ log_patents_observed + firm_size + profitability +
+                factor(patent_year), data = ext, na.action = na.fail)
+stopifnot(identical(rownames(model.frame(m_b0)), rownames(model.frame(m_b))))
+b_raw <- coef(m_b0)[["log_patents_observed"]]
+b_adj <- coef(m_b)[["log_patents_observed"]]
+b_ext <- coef(m_b_ext)[["log_patents_observed"]]
+grp <- ifelse(b$patent_count == 1, "1 patent",
+              ifelse(b$patent_count <= 5, "2-5 patents", "6+ patents"))
+grp <- factor(grp, levels = c("1 patent", "2-5 patents", "6+ patents"))
+grp_car <- tapply(b$car, grp, mean)
+grp_median <- tapply(b$car, grp, median)
+grp_n <- table(grp)
+
+# Keep the same company-years for both citation models.
+d <- ab[which(ab$citation_usable), ]
+stopifnot(all(d$patent_year %in% 2011:2018),
+          all(d$citation_complete), all(d$return_usable),
+          all(d$citation_patents == d$patent_count),
+          all(d$patent_link_found),
+          all(is.na(ab$citations_6m_mean[ab$patent_year == 2019])))
+m0 <- lm(car ~ log_patents_observed + firm_size + profitability +
+           factor(patent_year), data = d, na.action = na.fail)
+m1 <- lm(car ~ log_patents_observed + firm_size + profitability +
+           factor(patent_year) + citations_6m_mean,
+         data = d, na.action = na.fail)
+stopifnot(identical(rownames(model.frame(m0)), rownames(model.frame(m1))))
+
+b0 <- coef(m0)[["log_patents_observed"]]
+b1 <- coef(m1)[["log_patents_observed"]]
+cite <- summary(m1)$coefficients["citations_6m_mean", ]
+cite_ci <- confint(m1)["citations_6m_mean", ]
+n_firm <- length(unique(d$gvkey))
+pct_cited <- 100 * mean(d$citations_6m_mean > 0)
+n_b <- format(nobs(m_b), big.mark = ",")
+n_b_firm <- format(length(unique(b$gvkey)), big.mark = ",")
+n_c <- format(nobs(m1), big.mark = ",")
+est <- sprintf("%.4f", cite[1])
+pval <- sprintf("%.2f", cite[4])
+```

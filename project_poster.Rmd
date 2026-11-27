@@ -1,0 +1,278 @@
+---
+output:
+  pdf_document:
+    latex_engine: xelatex
+geometry: "paperwidth=36in,paperheight=48in,left=0.8in,right=0.8in,top=0.7in,bottom=0.7in"
+mainfont: "Latin Modern Sans"
+header-includes:
+  - \usepackage{xcolor}
+  - \usepackage{booktabs}
+  - \pagestyle{empty}
+  - \setlength{\parindent}{0pt}
+  - \renewcommand{\arraystretch}{1.16}
+  - \definecolor{navy}{HTML}{0A2342}
+  - \definecolor{blue}{HTML}{163D68}
+  - \definecolor{ink}{HTML}{1A2C3D}
+  - \definecolor{muted}{HTML}{4B6176}
+  - \definecolor{pale}{HTML}{ECF2F8}
+  - \definecolor{lineblue}{HTML}{C8D7E6}
+  - '\newcommand{\panel}[1]{\par\vspace{0.35in}\begingroup\setlength{\fboxsep}{0.15in}\noindent\colorbox{navy}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\color{white}\fontsize{40}{46}\selectfont\bfseries #1\par}}\endgroup\par\vspace{0.24in}}'
+  - '\newcommand{\subhead}[1]{\par\vspace{0.22in}{\color{blue}\fontsize{34}{40}\selectfont\bfseries #1\par}\vspace{0.07in}}'
+  - '\newcommand{\postbody}{\fontsize{34}{45}\selectfont\color{ink}\raggedright\setlength{\parskip}{0.18in}}'
+  - '\newcommand{\postnote}[1]{{\color{muted}\fontsize{28}{36}\selectfont #1\par}}'
+---
+
+```{r poster-setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+```{r poster-models, child="project_models.Rmd"}
+```
+
+```{r poster-values, include=FALSE}
+library(ggplot2)
+
+cite_pp <- 100 * unname(cite[1])
+ci_pp <- 100 * unname(cite_ci)
+mean_b <- c(mean(b$patent_count), mean(b$firm_size),
+            100 * mean(b$profitability), 100 * mean(b$car))
+median_b <- c(median(b$patent_count), median(b$firm_size),
+              100 * median(b$profitability), 100 * median(b$car))
+n_ext <- format(nobs(m_b_ext), big.mark = ",")
+n_short <- format(nrow(short), big.mark = ",")
+b_se <- c(summary(m_b0)$coefficients["log_patents_observed", "Std. Error"],
+          summary(m_b)$coefficients["log_patents_observed", "Std. Error"],
+          summary(m_b_ext)$coefficients["log_patents_observed", "Std. Error"])
+```
+
+```{=latex}
+\begingroup
+\setlength{\fboxsep}{0.47in}
+\noindent\colorbox{navy}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+\color{white}
+{\fontsize{29}{34}\selectfont\bfseries ACCT 3112 \hfill FINAL PROJECT\par}
+\vspace{0.36in}
+{\centering\fontsize{87}{95}\selectfont\bfseries Corporate Innovation and Future Stock Returns\par}
+\vspace{0.21in}
+{\centering\fontsize{34}{41}\selectfont Xi Cheng \quad\textbullet\quad Zhou Zhengyu \quad\textbullet\quad Xie Hongyi\par}
+\vspace{0.46in}
+{\centering\fontsize{38}{46}\selectfont Firms with more patents had higher future market-adjusted returns.\par}
+{\centering\fontsize{30}{38}\selectfont Early citations added little explanatory power after controlling for patent count, firm characteristics, and grant year.\par}
+}}
+\endgroup
+\par\vspace{0.36in}
+
+\noindent
+\begin{minipage}[t]{0.319\textwidth}
+\vspace{0pt}
+\postbody
+
+\panel{Introduction}
+Patent grants measure the amount of corporate innovation we can observe. Citations show whether later patents refer to that work. We ask two questions.
+
+\textbf{1. Patent quantity.} Do firms with more granted patents earn higher future market-adjusted returns?
+
+\textbf{2. Early citations.} Do early citations help explain future returns once we account for how many patents a firm received?
+
+\panel{Data and Sample}
+\subhead{Sources and matching}
+We combine U.S. patent grants and patent--company links from WRDS with Compustat financials and CRSP monthly returns. The main study covers grants from 2011 to 2019.
+
+The source data contain 2.68 million unique grants and 1.47 million distinct patent--company links. Each patent counts once per linked company. We flag patents with multiple links and require a matched grant for the main regressions.
+
+\subhead{Financial records}
+We use the latest fiscal year-end in each calendar year. The financial sample requires consolidated industrial records in U.S. dollars, positive assets, and available operating income.
+
+\subhead{Company-year sample}
+\begingroup
+\fontsize{31}{40}\selectfont
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr}
+\toprule
+\textbf{Screen} & \textbf{Company-years}\\
+\midrule
+Financial company-years & `r n_base`\\
+Usable 12-month returns & `r n_return`\\
+Matched patents and full returns & `r n_b`\\
+Also complete citation coverage & `r n_c`\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\vspace{0.12in}
+The main sample includes `r n_b_firm` companies. The citation screen also requires complete six-month coverage for every linked patent.
+
+\panel{Descriptive Statistics}
+\begingroup
+\fontsize{31}{40}\selectfont
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr}
+\toprule
+\textbf{Main sample} & \textbf{Mean} & \textbf{Median}\\
+\midrule
+Granted patents & `r sprintf("%.2f", mean_b[1])` & `r sprintf("%.0f", median_b[1])`\\
+Log total assets & `r sprintf("%.2f", mean_b[2])` & `r sprintf("%.2f", median_b[2])`\\
+Profitability (\%) & `r sprintf("%.2f", mean_b[3])` & `r sprintf("%.2f", median_b[3])`\\
+Market-adjusted CAR (\%) & `r sprintf("%.2f", mean_b[4])` & `r sprintf("%.2f", median_b[4])`\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\vspace{0.12in}
+\postnote{Patent counts are right-skewed, so the regressions use \(\log(1+\text{patent count})\).}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.319\textwidth}
+\vspace{0pt}
+\postbody
+
+\panel{Return Measurement}
+\subhead{Formation and return window}
+For patents granted in year \(t\), we match firms to CRSP securities using the link in effect on June 30 of year \(t+1\). We follow returns from July of year \(t+1\) through June of year \(t+2\).
+
+\subhead{Market adjustment and controls}
+Cumulative abnormal return (CAR) is the sum of monthly stock returns less the CRSP value-weighted market return. The adjusted model includes log total assets, operating income after depreciation divided by total assets, and grant-year indicators. We assume financial information is available six months after the fiscal year-end.
+
+\panel{Patent Quantity and Returns}
+Mean and median CAR rise across groups. The plot shows average CAR for company-years with at least one matched patent and all 12 usable months.
+```
+
+```{r main-chart, fig.width=6.2, fig.height=4.15, out.width="100%", fig.align="center"}
+groups <- data.frame(group = factor(names(grp_car), levels = names(grp_car)),
+                     car_pct = 100 * as.numeric(grp_car))
+labels <- paste0(groups$group, "\nN = ", format(as.integer(grp_n), big.mark = ","))
+
+ggplot(groups, aes(group, car_pct, fill = group)) +
+  geom_col(width = 0.64, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.2f%%", car_pct)), vjust = -0.5,
+            color = "#0A2342", size = 4.6, fontface = "bold") +
+  scale_fill_manual(values = c("#9BB6D0", "#527EA6", "#163D68")) +
+  scale_x_discrete(labels = labels) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
+  labs(x = NULL, y = "Mean 12-month CAR (%)") +
+  theme_minimal(base_size = 14) +
+  theme(axis.text = element_text(color = "#0A2342"),
+        axis.title.y = element_text(color = "#4B6176"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.major.y = element_line(color = "#DCE6EF", linewidth = 0.3))
+```
+
+```{=latex}
+\subhead{Regression results}
+\begingroup
+\fontsize{29}{40}\selectfont
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr}
+\toprule
+\textbf{Model} & \textbf{N} & \textbf{Estimate} & \textbf{OLS SE}\\
+\midrule
+Unadjusted & `r n_b` & `r sprintf("%.4f", b_raw)` & `r sprintf("%.4f", b_se[1])`\\
+Adjusted & `r n_b` & `r sprintf("%.4f", b_adj)` & `r sprintf("%.4f", b_se[2])`\\
+Allow shorter windows & `r n_ext` & `r sprintf("%.4f", b_ext)` & `r sprintf("%.4f", b_se[3])`\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\vspace{0.07in}
+\postnote{Estimates are coefficients on \(\log(1+\text{patent count})\). CAR is in decimal units.}
+
+A one-unit increase in \(\log(1+\text{patent count})\) is associated with `r sprintf("%.2f", 100 * b_adj)` percentage points higher CAR in the adjusted main model.
+
+\subhead{Sensitivity to delisting}
+Allowing windows that end at delisting adds `r n_short` company-years. The adjusted estimate remains positive. The extra observations cover shorter return horizons.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.319\textwidth}
+\vspace{0pt}
+\postbody
+
+\panel{Early Patent Citations}
+\subhead{Measure and sample}
+We count distinct U.S. citing patents granted within six months after each target grant. The citing patent's grant date approximates when its citation became public. We average the counts across a firm's linked patents in each grant year.
+
+The sample covers 2011--2018 grants and includes `r n_c` company-years from `r format(n_firm, big.mark = ",")` companies. In `r sprintf("%.1f", pct_cited)`\% of company-years, at least one patent receives a qualifying citation.
+
+A complete window with no qualifying citations is recorded as zero. Citation values for 2019 grants are left missing.
+
+\subhead{Comparison on the same sample}
+Both models include patent quantity, firm size, profitability, and grant-year indicators. The second model adds mean six-month citations per patent.
+\begingroup
+\fontsize{30}{40}\selectfont
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr}
+\toprule
+\textbf{Term} & \textbf{Quantity} & \textbf{+ Citations}\\
+\midrule
+Log(1 + patent count) & `r sprintf("%.4f", b0)` & `r sprintf("%.4f", b1)`\\
+Mean six-month citations & & `r est`\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\par\vspace{0.16in}
+\subhead{Estimated citation association}
+{\color{navy}\fontsize{47}{54}\selectfont\bfseries `r sprintf("%.2f", cite_pp)` pp\hspace{0.35in}{\color{muted}\fontsize{27}{34}\selectfont\mdseries OLS \(p=\)`r pval`}\par}
+```
+
+```{r citation-chart, fig.width=6.1, fig.height=2.1, out.width="100%", fig.align="center"}
+ci <- data.frame(estimate = cite_pp, lower = ci_pp[1], upper = ci_pp[2])
+
+ggplot(ci, aes(y = 0)) +
+  geom_vline(xintercept = 0, color = "#7B95AB", linetype = "dashed") +
+  geom_errorbar(aes(xmin = lower, xmax = upper), orientation = "y",
+                width = 0.18, linewidth = 1.05, color = "#163D68") +
+  geom_point(aes(x = estimate), size = 3.6, color = "#0A2342") +
+  scale_x_continuous(breaks = seq(-8, 4, by = 2)) +
+  coord_cartesian(xlim = c(-8, 4), ylim = c(-0.35, 0.35)) +
+  labs(x = "Change in CAR (percentage points)", y = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(),
+        axis.text.x = element_text(color = "#0A2342"),
+        panel.grid = element_blank())
+```
+
+```{=latex}
+\postnote{The 95\% confidence interval (`r sprintf("%.2f", ci_pp[1])` to `r sprintf("%.2f", ci_pp[2])` pp) includes zero.}
+
+\panel{Interpretation}
+Early citations may miss influence that develops over a longer period. The matched sample covers firms with identified patent activity. The estimates describe differences within that sample.
+
+A test of mispricing would require separating expected compensation for risk from the return differences we observe.
+\end{minipage}
+\par
+
+\vfill
+{\color{navy}\fontsize{35}{42}\selectfont\bfseries Study timeline\par}
+\vspace{0.12in}
+{\color{lineblue}\rule{\textwidth}{2pt}\par}
+\vspace{0.16in}
+\begin{minipage}[t]{0.319\textwidth}
+{\color{blue}\fontsize{33}{41}\selectfont\bfseries Year \(t\)\par}
+{\color{ink}\fontsize{29}{38}\selectfont Count grants by company. Follow each patent's citations for six months from its grant date.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.319\textwidth}
+{\color{blue}\fontsize{33}{41}\selectfont\bfseries June 30, year \(t+1\)\par}
+{\color{ink}\fontsize{29}{38}\selectfont Apply the information cutoff and identify the linked CRSP security.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.319\textwidth}
+{\color{blue}\fontsize{33}{41}\selectfont\bfseries July \(t+1\) to June \(t+2\)\par}
+{\color{ink}\fontsize{29}{38}\selectfont Sum monthly market-adjusted stock returns over the 12-month main window.\par}
+\end{minipage}
+\par
+
+\vfill
+\begingroup
+\setlength{\fboxsep}{0.23in}
+\noindent\colorbox{pale}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+{\color{navy}\fontsize{40}{48}\selectfont\bfseries Conclusion\par}
+\vspace{0.11in}
+\begin{minipage}[t]{0.48\linewidth}
+{\color{ink}\fontsize{34}{44}\selectfont\textbf{Patent quantity.} Companies with more granted patents had higher subsequent market-adjusted returns in the main sample.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+{\color{ink}\fontsize{34}{44}\selectfont\textbf{Early citations.} Including early citations barely changed the patent-count coefficient. The citation estimate is imprecise.\par}
+\end{minipage}
+}}
+\endgroup
+\par\vspace{0.2in}
+{\color{lineblue}\rule{\textwidth}{1.8pt}\par}
+\vspace{0.1in}
+{\color{muted}\fontsize{22}{28}\selectfont Data sources: US Patents by WRDS (Patents, Compustat Link, Citations), Compustat North America, and CRSP U.S. Stock and Indexes / CRSP--Compustat Merged.\par}
+```
