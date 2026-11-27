@@ -65,6 +65,7 @@ knitr::kable(samples, format = "html",
 The main sample contains `r n_b` company-years from `r n_b_firm` companies.
 Each company-year has at least one linked patent and a complete 12-month
 return window.
+
 ## Descriptive Statistics
 
 ```{r descriptive-table}
@@ -109,6 +110,7 @@ regressions, we use \(\log(1+\text{patent count})\) because patent counts
 are skewed. We use `lm()` in R to estimate the unadjusted and adjusted
 specifications on the same observations. The adjusted model adds log total
 assets, operating profitability, and grant-year indicators.
+
 ## Main Results
 
 ```{r report-bars, fig.width=6.4, fig.height=2.7, fig.align="center", out.width="85%", fig.cap="Mean market-adjusted CAR by granted patent count in the 12-month main sample."}
@@ -151,6 +153,7 @@ adjustment, a one-unit increase in log(1 + patent count) is associated with
 shorter windows adds `r format(nrow(short), big.mark = ",")` company-years
 and produces a slightly larger positive estimate. The shorter windows measure
 returns over different lengths.
+
 ## Additional Analysis
 
 For each target patent, we count distinct U.S. citing patents granted after
