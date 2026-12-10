@@ -2,7 +2,7 @@
 
 ACCT 3112 group project by Xi Cheng, Zhou Zhengyu, and Xie Hongyi.
 
-[Read the live report](https://xiehxcc0219.github.io/corporate-innovation-stock-returns/) · [View the poster](project_poster.pdf) · [Personal website](https://xiehxcc0219.github.io/)
+[Read the final report online](https://xiehxcc0219.github.io/corporate-innovation-stock-returns/) · [Report PDF](final_report.pdf) · [Poster PDF](project_poster.pdf) · [Personal website](https://xiehxcc0219.github.io/)
 
 ## Research question
 
@@ -20,6 +20,5 @@ In the sample of 14,670 company-years with matched grants and complete returns, 
 
 - [Report R Markdown](final_report.Rmd)
 - [Poster R Markdown](project_poster.Rmd)
-- [Shared analysis code](project_models.Rmd)
 
-Rebuilding the outputs requires the licensed company-year input file at the path referenced in the analysis code. Obtain the data through authorized WRDS access. The repository contains code and rendered outputs.
+To rebuild the report or poster, set `merged_rds` to your local copy of the company-year panel in the corresponding R Markdown file. The report also documents how to rebuild that panel from the original inputs. Obtain the underlying data through authorized WRDS access. This repository contains the code and rendered outputs.

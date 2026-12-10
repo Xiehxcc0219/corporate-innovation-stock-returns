@@ -9,7 +9,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Xi Cheng, Zhou Zhengyu, and Xie Hongyi" />
+<meta name="author" content="Xi Cheng, Zhou Zhengyu and Xie Hongyi" />
 
 
 <title>Corporate Innovation and Future Stock Returns</title>
@@ -268,6 +268,16 @@ if (window.hljs) {
 
 
 
+<style type="text/css">
+p.abstract{
+text-align: center;
+font-weight: bold;
+}
+div.abstract{
+margin: auto;
+width: 90%;
+}
+</style>
 
 
 
@@ -362,6 +372,12 @@ display: none;
 
 
 
+<nav aria-label="Project downloads" style="margin: 1.2rem 0 1rem;">
+  <a href="https://xiehxcc0219.github.io/">Personal website</a> ·
+  <a href="https://github.com/Xiehxcc0219/corporate-innovation-stock-returns">GitHub repository</a> ·
+  <a href="final_report.pdf">Report PDF</a> ·
+  <a href="project_poster.pdf">Poster PDF</a>
+</nav>
 
 <div id="header">
 
@@ -369,481 +385,1076 @@ display: none;
 
 <h1 class="title toc-ignore">Corporate Innovation and Future Stock
 Returns</h1>
-<h3 class="subtitle">ACCT 3112 · Accounting Data Management and
-Analytics</h3>
-<h4 class="author">Xi Cheng, Zhou Zhengyu, and Xie Hongyi</h4>
+<h4 class="author">Xi Cheng, Zhou Zhengyu and Xie Hongyi</h4>
+<h4 class="date">ACCT 3112 · The University of Hong Kong · November
+2026</h4>
+<div class="abstract">
+<p class="abstract">Abstract</p>
+<p>We study whether annual patent grant counts and six-month forward
+citations are associated with later stock returns. Among company-years
+with matched grants and twelve usable monthly returns, groups with more
+patents earned higher market-adjusted returns on average. The
+patent-count coefficient remains positive after controlling for firm
+size, profitability and grant year. Adding citations barely changes that
+coefficient on the common sample. The 95% confidence interval for the
+citation coefficient includes zero. Risk and omitted firm
+characteristics could explain the return differences.</p>
+</div>
 
 </div>
 
 <div id="TOC">
 <ul>
-<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
-<li><a href="#data-and-sample-construction" id="toc-data-and-sample-construction">Data and Sample
-Construction</a></li>
-<li><a href="#descriptive-statistics" id="toc-descriptive-statistics">Descriptive Statistics</a></li>
-<li><a href="#return-measurement" id="toc-return-measurement">Return
-Measurement</a></li>
-<li><a href="#empirical-approach" id="toc-empirical-approach">Empirical
-Approach</a></li>
-<li><a href="#main-results" id="toc-main-results">Main Results</a></li>
-<li><a href="#additional-analysis" id="toc-additional-analysis">Additional Analysis</a></li>
-<li><a href="#discussion-and-conclusion" id="toc-discussion-and-conclusion">Discussion and Conclusion</a></li>
-<li><a href="#data-sources-and-reproduction" id="toc-data-sources-and-reproduction">Data Sources and
-Reproduction</a></li>
+<li><a href="#introduction" id="toc-introduction"><span class="toc-section-number">1</span> Introduction</a>
+<ul>
+<li><a href="#two-questions-about-patent-grants" id="toc-two-questions-about-patent-grants"><span class="toc-section-number">1.1</span> Two questions about patent
+grants</a></li>
+</ul></li>
+<li><a href="#data-and-sample-construction" id="toc-data-and-sample-construction"><span class="toc-section-number">2</span> Data and Sample Construction</a>
+<ul>
+<li><a href="#sources-and-company-matching" id="toc-sources-and-company-matching"><span class="toc-section-number">2.1</span> Sources and company
+matching</a></li>
+<li><a href="#from-financial-records-to-the-analysis-samples" id="toc-from-financial-records-to-the-analysis-samples"><span class="toc-section-number">2.2</span> From financial records to the
+analysis samples</a></li>
+</ul></li>
+<li><a href="#patent-quantity-and-future-returns" id="toc-patent-quantity-and-future-returns"><span class="toc-section-number">3</span> Patent Quantity and Future
+Returns</a>
+<ul>
+<li><a href="#measuring-subsequent-returns" id="toc-measuring-subsequent-returns"><span class="toc-section-number">3.1</span> Measuring subsequent
+returns</a></li>
+<li><a href="#group-comparisons-and-the-quantity-model" id="toc-group-comparisons-and-the-quantity-model"><span class="toc-section-number">3.2</span> Group comparisons and the quantity
+model</a></li>
+<li><a href="#two-sensitivity-checks" id="toc-two-sensitivity-checks"><span class="toc-section-number">3.3</span> Two sensitivity checks</a></li>
+</ul></li>
+<li><a href="#early-patent-citations-and-future-returns" id="toc-early-patent-citations-and-future-returns"><span class="toc-section-number">4</span> Early Patent Citations and Future
+Returns</a>
+<ul>
+<li><a href="#measuring-early-attention" id="toc-measuring-early-attention"><span class="toc-section-number">4.1</span> Measuring early attention</a></li>
+<li><a href="#coverage-and-the-common-sample" id="toc-coverage-and-the-common-sample"><span class="toc-section-number">4.2</span> Coverage and the common
+sample</a></li>
+<li><a href="#does-citation-intensity-add-information" id="toc-does-citation-intensity-add-information"><span class="toc-section-number">4.3</span> Does citation intensity add
+information?</a></li>
+</ul></li>
+<li><a href="#discussion" id="toc-discussion"><span class="toc-section-number">5</span> Discussion</a></li>
+<li><a href="#conclusion" id="toc-conclusion"><span class="toc-section-number">6</span> Conclusion</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
 </ul>
 </div>
 
-<p><a href="https://xiehxcc0219.github.io/">Personal website</a> · <a href="https://github.com/Xiehxcc0219/corporate-innovation-stock-returns">GitHub
-repository</a> · <a href="project_poster.pdf">Poster PDF</a></p>
-<div id="introduction" class="section level2">
-<h2>Introduction</h2>
-<p>Patents provide two ways to measure corporate innovation. Grant
-counts show how much patenting a company does. Citations from later
-patents show whether other patents refer to that work. We ask whether
-companies with more granted patents have higher future stock returns. We
-then test whether early citations are associated with future returns
-after we account for patent quantity.</p>
-<p>The main analysis compares future market-adjusted returns across
-patent count groups and estimates the association with patent quantity
-after controlling for firm size, profitability, and grant year.</p>
+<div id="introduction" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Introduction</h1>
+<div id="two-questions-about-patent-grants" class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Two questions about
+patent grants</h2>
+<ol style="list-style-type: decimal">
+<li><strong>Patent quantity.</strong> Do firms with more patent grants
+earn higher subsequent market-adjusted stock returns?</li>
+<li><strong>Early citations.</strong> At a given grant count, are early
+patent citations associated with subsequent market-adjusted stock
+returns?</li>
+</ol>
+<p>We count grants to measure observed patent output. A design patent
+and a utility patent each count as one grant. Commercial prospects can
+differ even among patents of the same type. Forward citations are
+references from later patents to earlier inventions. We date each
+citation by the citing patent’s grant date and require the full
+six-month window to end by portfolio formation.</p>
+<p>We match U.S. patents granted from 2011 through 2019 to companies and
+count grants by calendar year. For grants in year <span class="math inline">\(t\)</span>, we follow stock returns from July of
+<span class="math inline">\(t+1\)</span> through June of <span class="math inline">\(t+2\)</span>. We include company-years with at
+least one matched grant. If a company-year has no match, its patent
+count is unknown. The firm may hold patents under a subsidiary’s name or
+another name the link file missed.</p>
+<p>The quantity analysis uses all nine grant cohorts. To study early
+citations, we refit the quantity model on company-years from 2011
+through 2018 with complete six-month citation coverage, then add mean
+citations per patent. The two models use the same observations, return
+definition and controls.</p>
+<div style="page-break-after: always;"></div>
+<div id="why-study-future-returns" class="section level3 unnumbered">
+<h3 class="unnumbered">Why study future returns?</h3>
+<p>An invention may raise a company’s share price when investors first
+hear about it. If investors have already priced in the news, the higher
+valuation need not be followed by higher returns over the next year.</p>
+<p>Hall, Jaffe and Trajtenberg (2005) relate patent citations to firms’
+market values. Kogan et al. (2017) use stock-price reactions around
+patent grants to measure the economic importance of individual
+innovations. Their measures allow the value or influence of patents to
+differ even when grant counts are the same.</p>
+<p>Hirshleifer, Hsu and Li (2013) find that innovative efficiency
+predicts future returns. They measure efficiency as patents or citations
+per unit of research and development spending. Our model compares grant
+counts at a given company size and operating profitability. It omits
+R&amp;D spending, so the patent coefficient cannot measure how
+efficiently a firm produced its inventions.</p>
+<p>Early citations may identify commercially important inventions and
+help explain returns at a given grant count. Six months, however, allows
+little time for a later patent application to reach its own grant date.
+We examine the citation coefficient and its precision, together with the
+change in fit. A longer citation history could give a different
+result.</p>
+<p>A positive quantity coefficient could reflect differences in industry
+exposure or risk. Investors may also take time to value an unfamiliar
+invention. Our market benchmark and financial controls leave these
+explanations open.</p>
+<div style="page-break-after: always;"></div>
 </div>
-<div id="data-and-sample-construction" class="section level2">
-<h2>Data and Sample Construction</h2>
-<p>We combine U.S. patent grants and patent-company links from WRDS with
-Compustat financial data and CRSP stock returns. The patent file
-contains 2,682,379 unique grants from 2011 to 2019. The linking table
-contains 1,469,772 distinct patent-company pairs. We retain all patent
-types. A patent linked to several companies is counted once per linked
-company and flagged. Company-years without a patent link have an unknown
-patent count and are excluded from the main analysis.</p>
-<p>We retain standard consolidated industrial-format Compustat records
-in USD with positive total assets and nonmissing operating income. If
-several financial year-ends fall in the same calendar year, we use the
-latest. We assume the data become available six calendar months after
-the financial year-end and require availability by June 30 of the
-following year. Firm size is log total assets. Operating profitability
-is operating income after depreciation divided by total assets.</p>
+</div>
+</div>
+<div id="data-and-sample-construction" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Data and Sample
+Construction</h1>
+<div id="sources-and-company-matching" class="section level2" number="2.1">
+<h2><span class="header-section-number">2.1</span> Sources and company
+matching</h2>
+<p>Each observation represents a company in a calendar grant year. WRDS
+US Patents supplies grants, citations and links to Compustat companies.
+Compustat provides annual accounts. CRSP supplies stock and market
+returns, delisting observations and dated company-security links, as
+listed in Table 1.</p>
 <table>
-<caption>
-Sample construction.
-</caption>
+<caption>Inputs and the units at which they enter.</caption>
+<colgroup>
+<col width="21%" />
+<col width="35%" />
+<col width="43%" />
+</colgroup>
 <thead>
-<tr>
-<th style="text-align:left;">
-Sample
-</th>
-<th style="text-align:right;">
-Company-years
-</th>
+<tr class="header">
+<th align="left">Source</th>
+<th align="left">Unit</th>
+<th align="left">Use</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align:left;">
-Financial company-years
-</td>
-<td style="text-align:right;">
-62,535
-</td>
+<tr class="odd">
+<td align="left">US Patents</td>
+<td align="left">Patent</td>
+<td align="left">Identify grants by date and number</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-With usable 12-month returns
-</td>
-<td style="text-align:right;">
-40,121
-</td>
+<tr class="even">
+<td align="left">Compustat Link</td>
+<td align="left">Patent and company</td>
+<td align="left">Attach the Compustat key</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-With usable 12-month returns and matched patents
-</td>
-<td style="text-align:right;">
-14,670
-</td>
+<tr class="odd">
+<td align="left">Compustat annual</td>
+<td align="left">Company and fiscal date</td>
+<td align="left">Measure size and profitability</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-With usable 12-month returns and complete citation coverage
-</td>
-<td style="text-align:right;">
-12,936
-</td>
+<tr class="even">
+<td align="left">CRSP returns</td>
+<td align="left">Security- or market-month</td>
+<td align="left">Construct forward returns</td>
+</tr>
+<tr class="odd">
+<td align="left">CCM link history</td>
+<td align="left">Dated company-security pair</td>
+<td align="left">Find the security at formation</td>
+</tr>
+<tr class="even">
+<td align="left">Patent citations</td>
+<td align="left">Citing and cited patent</td>
+<td align="left">Count distinct later citations</td>
 </tr>
 </tbody>
 </table>
-<p>The main sample contains 14,670 company-years from 3,300 companies.
-Each company-year has at least one linked patent and a complete 12-month
-return window.</p>
-</div>
-<div id="descriptive-statistics" class="section level2">
-<h2>Descriptive Statistics</h2>
+<p>Patent numbers and company identifiers are read as text to retain
+leading zeros. The extracts contain 2,792,128 patent records and
+2,682,379 distinct grants. We deduplicate patent records before matching
+them to companies. Each distinct patent–company pair then contributes
+one grant to the company’s count. All patent types in the extract are
+eligible.</p>
+<p>The link file contains 1,469,772 distinct patent-company pairs
+covering 1,455,860 patents. Of those patents, 13,077 link to more than
+one company. Repeated rows for one patent and one company count as a
+single grant. If a patent links to two companies, each receives one
+grant and the affected company-years receive a flag for the sensitivity
+check.</p>
+<p>These totals describe the source extracts before financial and return
+eligibility. Table 2 reports company-year matching, which uses a
+different unit from the patent-company pairs.</p>
+<div style="page-break-after: always;"></div>
+<div id="financial-eligibility-and-annual-matching" class="section level3 unnumbered">
+<h3 class="unnumbered">Financial eligibility and annual matching</h3>
+<p>We select industrial-format, standardized, consolidated
+domestic-source Compustat records (<code>INDL/STD/C/D</code>). Within
+each company and calendar year, we take the latest fiscal year-end in
+that format and then require USD reporting, positive assets and recorded
+operating income after depreciation. A company that changes fiscal
+year-end therefore contributes at most one observation per calendar
+year. We assume the accounts become available six calendar months after
+fiscal year-end and require this date to fall on or before
+formation.</p>
 <table>
-<caption>
-Descriptive statistics for the main sample.
-</caption>
+<caption>Annual patent matching in the financial panel. All counts are
+company-years.</caption>
 <thead>
-<tr>
-<th style="text-align:left;">
-Variable
-</th>
-<th style="text-align:right;">
-N
-</th>
-<th style="text-align:right;">
-Mean
-</th>
-<th style="text-align:right;">
-SD
-</th>
-<th style="text-align:right;">
-Median
-</th>
+<tr class="header">
+<th align="left">Grant year</th>
+<th align="right">Financial</th>
+<th align="right">Linked</th>
+<th align="right">Unlinked</th>
+<th align="right">Multiple link</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align:left;">
-Patent count
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
-49.673
-</td>
-<td style="text-align:right;">
-282.042
-</td>
-<td style="text-align:right;">
-5.000
-</td>
+<tr class="odd">
+<td align="left">2011</td>
+<td align="right">7,032</td>
+<td align="right">1,951</td>
+<td align="right">5,081</td>
+<td align="right">144</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Log(1 + patent count)
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
-2.128
-</td>
-<td style="text-align:right;">
-1.453
-</td>
-<td style="text-align:right;">
-1.792
-</td>
+<tr class="even">
+<td align="left">2012</td>
+<td align="right">7,262</td>
+<td align="right">2,035</td>
+<td align="right">5,227</td>
+<td align="right">162</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Log total assets
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
-7.094
-</td>
-<td style="text-align:right;">
-2.444
-</td>
-<td style="text-align:right;">
-7.084
-</td>
+<tr class="odd">
+<td align="left">2013</td>
+<td align="right">7,388</td>
+<td align="right">2,126</td>
+<td align="right">5,262</td>
+<td align="right">159</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Operating profitability
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
--0.057
-</td>
-<td style="text-align:right;">
-0.374
-</td>
-<td style="text-align:right;">
-0.053
-</td>
+<tr class="even">
+<td align="left">2014</td>
+<td align="right">7,219</td>
+<td align="right">2,086</td>
+<td align="right">5,133</td>
+<td align="right">139</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Market-adjusted CAR
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
-0.039
-</td>
-<td style="text-align:right;">
-0.591
-</td>
-<td style="text-align:right;">
-0.016
-</td>
+<tr class="odd">
+<td align="left">2015</td>
+<td align="right">6,954</td>
+<td align="right">2,056</td>
+<td align="right">4,898</td>
+<td align="right">159</td>
+</tr>
+<tr class="even">
+<td align="left">2016</td>
+<td align="right">6,787</td>
+<td align="right">2,020</td>
+<td align="right">4,767</td>
+<td align="right">144</td>
+</tr>
+<tr class="odd">
+<td align="left">2017</td>
+<td align="right">6,661</td>
+<td align="right">2,073</td>
+<td align="right">4,588</td>
+<td align="right">147</td>
+</tr>
+<tr class="even">
+<td align="left">2018</td>
+<td align="right">6,576</td>
+<td align="right">2,064</td>
+<td align="right">4,512</td>
+<td align="right">140</td>
+</tr>
+<tr class="odd">
+<td align="left">2019</td>
+<td align="right">6,656</td>
+<td align="right">2,035</td>
+<td align="right">4,621</td>
+<td align="right">152</td>
 </tr>
 </tbody>
 </table>
-<p>Patent counts are right-skewed. The mean is 49.7 and the median is 5.
-The main sample has mean CAR of 3.85 percent and median CAR of 1.56
-percent. Profitability and CAR are reported as ratios in the table. We
-retain extreme profitability observations.</p>
+<p>In Table 2, <em>unlinked</em> means that no patent grant was matched
+to the company-year. <em>Multiple link</em> is a subset of linked
+company-years in which at least one patent also links to another
+company. In 2011, 1,951 of 7,032 eligible company-years have at least
+one matched grant, including 144 with a multiple link.</p>
+<p>Across all nine years, 18,446 financial company-years have at least
+one matched patent, and 44,089 have unknown patent counts. We draw the
+regression sample from the matched group after applying the return
+screen below.</p>
+<div style="page-break-after: always;"></div>
 </div>
-<div id="return-measurement" class="section level2">
-<h2>Return Measurement</h2>
-<p>For grants in year <span class="math inline">\(t\)</span>, we
-identify the CRSP security using the Compustat–CRSP link in effect on
-June 30 of year <span class="math inline">\(t+1\)</span>. We then
-measure returns from July of year <span class="math inline">\(t+1\)</span> through June of year <span class="math inline">\(t+2\)</span>. For each month, we subtract the CRSP
-value-weighted market return from the stock return. We sum those
-differences to obtain market-adjusted cumulative abnormal return
-(CAR).</p>
-<p>For a security that delists, the prepared return data use the CRSP
-delisting return for the delisting month and end the window there. The
-primary analysis requires 12 usable monthly returns. As a sensitivity
-check, we allow windows ending early at delisting when all required
-monthly returns are available.</p>
 </div>
-<div id="empirical-approach" class="section level2">
-<h2>Empirical Approach</h2>
-<p>We group company-years into one patent, two to five patents, and six
-or more patents. The groups summarize the unadjusted return differences.
-In the regressions, we use <span class="math inline">\(\log(1+\text{patent count})\)</span> because
-patent counts are skewed. We use <code>lm()</code> in R to estimate the
-unadjusted and adjusted specifications on the same observations. The
-adjusted model adds log total assets, operating profitability, and
-grant-year indicators.</p>
-</div>
-<div id="main-results" class="section level2">
-<h2>Main Results</h2>
+<div id="from-financial-records-to-the-analysis-samples" class="section level2" number="2.2">
+<h2><span class="header-section-number">2.2</span> From financial
+records to the analysis samples</h2>
+<p>We join the return table to the financial panel by company identifier
+(<code>gvkey</code>) and grant year. This left join retains all
+financially eligible company-years. We count company-years without a
+return record separately from those without a matched patent.</p>
+<table>
+<caption>Sequential screens, one row per company-year at each
+step.</caption>
+<thead>
+<tr class="header">
+<th align="left">Screen</th>
+<th align="right">Excluded</th>
+<th align="right">Remaining</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Eligible financial records</td>
+<td align="right">N/A</td>
+<td align="right">62,535</td>
+</tr>
+<tr class="even">
+<td align="left">Return-table record available</td>
+<td align="right">19,263</td>
+<td align="right">43,272</td>
+</tr>
+<tr class="odd">
+<td align="left">All 12 monthly returns usable</td>
+<td align="right">3,151</td>
+<td align="right">40,121</td>
+</tr>
+<tr class="even">
+<td align="left">At least one linked patent</td>
+<td align="right">25,451</td>
+<td align="right">14,670</td>
+</tr>
+<tr class="odd">
+<td align="left">Complete six-month citation measure</td>
+<td align="right">1,734</td>
+<td align="right">12,936</td>
+</tr>
+</tbody>
+</table>
+<p>Of the 62,535 financial company-years in Table 3, 19,263 have no
+record in the return table. Another 3,151 have a return record but do
+not meet the 12-month requirement. Of the 40,121 company-years with 12
+usable monthly returns, 25,451 have no matched patent grant. The main
+sample contains 14,670 company-years from 3,300 companies. The same
+company can appear in more than one year and move between patent
+groups.</p>
+<p>The citation screen excludes all 1,734 company-years from the 2019
+grant cohort, leaving 12,936 with complete six-month citation coverage.
+We keep the 2019 cohort in the patent quantity analysis because these
+company-years have usable grant counts and stock returns.</p>
+<div style="page-break-after: always;"></div>
+<div id="the-typical-matched-company-year" class="section level3 unnumbered">
+<h3 class="unnumbered">The typical matched company-year</h3>
+<p>Table 4 summarizes the 14,670 company-years used in the quantity
+regressions. Profitability is operating income after depreciation
+divided by total assets. We report profitability and CAR as percentages
+in the table and use them as decimals in the regressions.</p>
+<table>
+<caption>Main-sample distribution of model variables.</caption>
+<thead>
+<tr class="header">
+<th align="left">Variable</th>
+<th align="right">Mean</th>
+<th align="right">SD</th>
+<th align="right">P25</th>
+<th align="right">Median</th>
+<th align="right">P75</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">CAR (%)</td>
+<td align="right">3.85</td>
+<td align="right">59.08</td>
+<td align="right">-20.25</td>
+<td align="right">1.56</td>
+<td align="right">23.65</td>
+</tr>
+<tr class="even">
+<td align="left">Log assets</td>
+<td align="right">7.09</td>
+<td align="right">2.44</td>
+<td align="right">5.28</td>
+<td align="right">7.08</td>
+<td align="right">8.79</td>
+</tr>
+<tr class="odd">
+<td align="left">Log(1 + grants)</td>
+<td align="right">2.13</td>
+<td align="right">1.45</td>
+<td align="right">1.10</td>
+<td align="right">1.79</td>
+<td align="right">2.89</td>
+</tr>
+<tr class="even">
+<td align="left">Patents</td>
+<td align="right">49.67</td>
+<td align="right">282.04</td>
+<td align="right">2.00</td>
+<td align="right">5.00</td>
+<td align="right">17.00</td>
+</tr>
+<tr class="odd">
+<td align="left">Profitability (%)</td>
+<td align="right">-5.72</td>
+<td align="right">37.43</td>
+<td align="right">-5.80</td>
+<td align="right">5.30</td>
+<td align="right">10.50</td>
+</tr>
+</tbody>
+</table>
 <div class="figure" style="text-align: center">
-<img role="img" aria-label="Mean market-adjusted CAR by granted patent count in the 12-month main sample." src="data:image/png;base64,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" alt="Mean market-adjusted CAR by granted patent count in the 12-month main sample." width="85%" />
+<img role="img" aria-label="Grant counts on the log scale in the main sample." src="data:image/png;base64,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" alt="Grant counts on the log scale in the main sample." width="576" />
 <p class="caption">
-Mean market-adjusted CAR by granted patent count in the 12-month main
-sample.
+Grant counts on the log scale in the main sample.
 </p>
 </div>
-<p>The three patent groups contain 3,305, 4,642, and 6,723
-company-years, respectively. Median CAR also increases across the three
-groups, from -1.77 percent to 0.79 percent and then 3.17 percent.</p>
+<p>The median count is 5 grants, compared with a mean of 49.7 and a
+maximum of 9,093. The <span class="math inline">\(\log(1+P)\)</span>
+transformation in Figure 1 compresses the upper tail of the grant
+count.</p>
+<p>In the main sample, mean profitability is negative even though the
+median is positive. The 1st and 99th percentiles are -151.2% and 31.5%.
+Large negative observations pull the mean down. We use the recorded
+ratios in the regressions.</p>
+<div style="page-break-after: always;"></div>
+</div>
+</div>
+</div>
+<div id="patent-quantity-and-future-returns" class="section level1" number="3">
+<h1><span class="header-section-number">3</span> Patent Quantity and
+Future Returns</h1>
+<div id="measuring-subsequent-returns" class="section level2" number="3.1">
+<h2><span class="header-section-number">3.1</span> Measuring subsequent
+returns</h2>
+<p>For grants in calendar year <span class="math inline">\(t\)</span>,
+we select the CRSP security linked to the company on June 30 of <span class="math inline">\(t+1\)</span>. Eligible CCM links have types LC, LU
+or LS and primary flags C or P. The link must have started by formation
+and remain valid then. The formation-date screen excludes links
+established after June 30.</p>
 <table>
-<caption>
-Coefficients on log(1 + patent count). CAR is in decimal units.
-</caption>
+<caption>Study timeline, illustrated for the 2018 grant
+cohort.</caption>
 <thead>
-<tr>
-<th style="text-align:left;">
-Specification
-</th>
-<th style="text-align:right;">
-Company-years
-</th>
-<th style="text-align:right;">
-Estimate
-</th>
-<th style="text-align:right;">
-OLS SE
-</th>
+<tr class="header">
+<th align="left">Stage</th>
+<th align="left">Example</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align:left;">
-Unadjusted
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
-0.0075
-</td>
-<td style="text-align:right;">
-0.0034
-</td>
+<tr class="odd">
+<td align="left">Patent count</td>
+<td align="left">Grants from January to December 2018</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Adjusted
-</td>
-<td style="text-align:right;">
-14,670
-</td>
-<td style="text-align:right;">
-0.0173
-</td>
-<td style="text-align:right;">
-0.0037
-</td>
+<tr class="even">
+<td align="left">Financial statements</td>
+<td align="left">Selected fiscal year-end in 2018</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Adjusted, shorter windows allowed
-</td>
-<td style="text-align:right;">
-15,416
-</td>
-<td style="text-align:right;">
-0.0188
-</td>
-<td style="text-align:right;">
-0.0036
-</td>
+<tr class="odd">
+<td align="left">Formation</td>
+<td align="left">June 30, 2019</td>
+</tr>
+<tr class="even">
+<td align="left">Holding window</td>
+<td align="left">July 2019 to June 2020</td>
 </tr>
 </tbody>
 </table>
-<p>The patent count coefficient is positive in both primary models.
-After adjustment, a one-unit increase in log(1 + patent count) is
-associated with 1.73 percentage points higher CAR. Allowing shorter
-windows adds 746 company-years and produces a slightly larger positive
-estimate. The shorter windows measure returns over different
-lengths.</p>
+<p>Table 5 follows the 2018 grant cohort through the end of its return
+window. For cohorts in the citation analysis, the six-month window after
+each grant must end by portfolio formation. We assume financial
+statements become available six months after fiscal year-end. Actual
+release dates can vary by company.</p>
+<p>Let <span class="math inline">\(R_{i,m}\)</span> denote the stock
+return in month <span class="math inline">\(m\)</span> and <span class="math inline">\(R^{VW}_{m}\)</span> the CRSP value-weighted market
+return in that month. Our cumulative abnormal return is</p>
+<p><span class="math display">\[CAR_{i,t}=\sum_{m=\mathrm{Jul}\
+t+1}^{\mathrm{Jun}\ t+2}(R_{i,m}-R^{VW}_{m}).\]</span></p>
+<p>A CAR of 0.05 means that the monthly differences between the stock
+and market returns add up to five percentage points.</p>
+<p>In the delisting month, we replace the regular monthly stock return
+with CRSP’s delisting return (<code>dlret</code>). For stocks that
+delist before June, the return window ends in the delisting month. The
+main sample requires one usable observation in every month from July
+through June. The sensitivity check in Section 3.3 also includes shorter
+windows with usable returns from July through the delisting month.</p>
+<div style="page-break-after: always;"></div>
 </div>
-<div id="additional-analysis" class="section level2">
-<h2>Additional Analysis</h2>
-<p>For each target patent, we count distinct U.S. citing patents granted
-after its grant date and through its six-month anniversary. The citing
-patent’s grant date approximates when the citation became public. We
-record zero when a complete window contains no qualifying citation. We
-average these counts across linked patents in a company-year after
-requiring complete coverage for each patent. The citation analysis
-covers 2011–2018 grants and leaves 2019 citation values missing.</p>
-<p>The citation sample contains 12,936 company-years from 3,146
-companies with complete return windows. 23.1 percent of these
-company-years have at least one qualifying citation. Both regression
-columns use those same observations.</p>
+<div id="group-comparisons-and-the-quantity-model" class="section level2" number="3.2">
+<h2><span class="header-section-number">3.2</span> Group comparisons and
+the quantity model</h2>
+<p>We use three groups based on annual grant counts of one, two to five,
+and six or more. Each company-year receives equal weight within its
+group. The median number of grants in the main sample is five. The
+highest group includes company-years just above the median and others
+with many more grants.</p>
+<div class="figure" style="text-align: center">
+<img role="img" aria-label="Equal-weighted mean 12-month CAR by number of grants. Labels below the bars give company-year counts." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABLkAAAKpCAMAAABn4w5eAAABy1BMVEUAAAAAADUAADoAAF4AAGYANV4ANYQAOjoAOmYAOpAAXqgAZrYxXoE1AAA1hMk6AAA6AGY6OgA6Ojo6OmY6ZmY6ZpA6ZrY6kLY6kNtNTU1NTW5NTY5Nbm5Nbo5NbqtNjsheAABeqOtmAABmOgBmOjpmOmZmZjpmZmZmZpBmkJBmkLZmkNtmtrZmtttmtv9uTU1ubk1ubm5ubo5ujo5ujqtujshuq8huq+SENQCEyeuOTU2Obk2Obm6Ojk2Ojm6OjquOq8iOq+SOyOSOyP+QOgCQOjqQZjqQZmaQkDqQkGaQkJCQkLaQtraQttuQtv+Q2/+oXgCo6+urbk2rbm6rjm6rq46ryMiryOSr5Mir5P+2ZgC2Zjq2kDq2kGa2kJC2tpC2tra2ttu227a229u22/+2///Ijk3Ijm7Iq27Iq47Iq6vIyKvI5KvI5OTI5P/I///JhDXJ6+vbkDrbkGbbtmbbtpDbtrbb25Db27bb29vb2//b/7bb///kq27kq47kyI7kyKvk5Kvk5Mjk5OTk5P/k///rqF7ryYTryajr66jr68nr6+v/tmb/yI7/25D/27b/29v/5Kv/5Mj/5OT//7b//8j//9v//+T///8lEnqKAAAACXBIWXMAAB2HAAAdhwGP5fFlAAAgAElEQVR4nO2d/4Pcxnmft1e3oqomV5GhwqUsqyGZUGFLXZ1UkUvlq6TIbWNVjuo20bGsqUqm0zaR3TOpiKouUlrLbnxHUmTIu/1zC2Cxu+9igcXu3gfzAJj3+cG628XSuAeYzw4GMy8GI8dxnK4xoHfAcRxnbTy5HMfpHp5cjuN0D08ux3G6hyeX4zjdw5PLcZzu4cnlOE738ORyHKd7eHI5jtM9PLkcx+kenlyO43QPTy7HcbqHJ5fjON3Dk8txnO7hyVXHwcEBvQt9xdU2Rv/VenLV0f9zAMPVNkb/1Xpy1dH/cwDD1TZG/9V6ctXR/3MAw9U2Rv/VenLV0f9zAMPVNkb/1Xpy1dH/cwDD1TZG/9V6ctXR/3MAw9U2Rv/VenLV0f9zAMPVNkb/1Xpy1dH/cwDD1TZG/9V6ctXR/3MAw9U2Rv/VenLV0f9zAMPVNkb/1Xpy1dH/cwDD1TZG/9V6ctXR/3MAw9U2Rv/VenLV0f9zAMPVNkb/1Xpy1dH/cwDD1TZG/9V6ctXR/3MAw9U2Rv/VenLV0f9zAMPVNkb/1TaQXAeO4zhaAiRXzyiR5mhwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtY3Rf7WeXHX0/xzAcLWN0X+1nlx19P8cwHC1jdF/tZ5cdfT/HMBwtZtxf3vw8uKrdy4NBoOnrnyW/ZKpPbp9Onnp9NXP8i2Orm8Ptp6b/DY6HDz92eI/0xU8uerw5tUYrnYjHl8YLCbX0ZuDMVvvpL+mapOAG3PqB3aTr/1g+omS/OsMnlx1ePNqDFe7EbuDxeSaBlf+XqJ2GlyDvG+1N9i6OnpwYfDM+CPd7nJ5ctXizasxXO0mHA5Kkmsvee3sh6PRgzfHnaqDg79LemZJUo2ObiQJdm6Uhdu57OPjXtnjC+P/dhVPrjq8eTWGq92A9FpxIbnSF8+Nf9zNfjo4+PH0uvBw3OnKR8eSTbMP7036Xh3Fk6sOb16N4WrXJ+k5fe3fLiTX4WB66ZckU5JYB7/41mDSp0o+kv54fzt7IXn/3Kj7XS5Prlq8eTWGq12f5LLw5b2F5NqbdrnSTleSSQc//6Vin2o+ubre5fLkqsWbV2O42rVJLvnOjUqT6+W5nw9+ZrJs+tGXp//pfJfLk6sWb16N4WrXJbnwS64KlydXNtCVDnO9PHrw1vZg8NTV6WfPjSYj9LvFXOscnlx1ePNqDFe7LtmVYElyHQ6mF3/jwfqD7yZb7s3P5zKzIu5vT2Z1dRZPrjq8eTWGq12Tw0E+RlV2bzHvWqVxNU6u35jO5xrHVD7nK82x7ne5PLlq8ebVGK52PZJ8yu4gLiZXNjv1uU9HyfXhIEuuX3xrkM/w+ur6YNIhS6d2Zat/xl2u+xdnl5Ldw5OrDm9ejeFq12M37zyVJNd4llfG5WlynRu/dzgYFIbjsy7X4Xjz55rf70bw5KrDm1djuNq1mAZWSXKNHlzMly1ePcyvFmeLe3YL22frftIO3Iel/1Q38OSqw5tXY7jadbi/PRmFL42bo9vPJrmVXDGOZ0V818yKOJyfITFeap2vAtrt6rwuT646vHk1hqtdh73BPOcqthvPRP1xdXKNl1rvTcbMOnqX0ZOrDm9ejeFq12HF5MpX//xsNk9ibob9tLrN7ji5Dj25+oo3r8ZwteuwLLmSK8nJqNZ4ale6+mcaSfPjXPm6n13vc/Ucb16N4Wo3Y3GcK52qNX7pwbjs4EE60PXMOMxuD2w6Tdb9+NVi3/Hm1RiudjNKRuj38mJct7fHV4kHBz9Pfjr1QT6f65zdcnwVOR6hTyLPR+h7ijevxnC1mzFLrscXpnUC5yfMJ2rN1aUpfjpdah3rrIjjd4djvvGldH/ahzevxnC1m1GSXNP5XINTH6a/pmp/MinnfPYz+9lJH+twe+ktyrazaXI9uebJ5ZwQV7sZZck1OrrxbJJDZ94e/5ap/Sp9aevMB+ajdqn1g0sxrv55uNP7yMrx5tUYrrYx+q920+S6N3xRuh/tpf/nAIarbYz+q900ufaHr0r3o730/xzAcLWN0X+1mybXrfPvSfejvfT/HMBwtY3Rf7UbJteTa8//+e8Oh+f/sP+DXf0/BzBcbWP0X+2GyfVwJ7+1+MKPFt47cBzH0SJKrntJf+vPRqPPd0pmRdB/ouM4vUOUXPvD57POVtL3esOTy3GchhEl15RbvZ8dUSLN0eBqG6P/ak+aXPu9n0Tf/3MAw9U2Rv/VenLV0f9zACNGtf+0Z2AiPbnqiLF5BSJGtXTSqMFEbpZcx+/mU+inP/SXGJtXIGJUSyeNGkzkCe8t3hv2fi59jM0rEDGqpZNGDSZy85moL3w0Ov6bnd7fWoyyeQUiRrV00qjBRG5cKyKfRP9iz0e54mxegYhRLZ00ajCRG4/QP/pekl1ff125L+0kxuYViBjV0kmjBhPpdejriLF5BSJGtXTSqMFEenLVEWPzCkSMaumkUYOJ9OSqI8bmFYgY1dJJowYT6clVR4zNKxAxqqWTRg0m0pOrjhibVyBiVEsnjRpMpCdXHTE2r0DEqJZOGjWYSE+uOmJsXoGIUS2dNGowkZ5cdcTYvAIRo1o6adRgIj256oixeQUiRrV00qjBRHpy1RFj8wpEjGrppFGDifTkqiPG5hWIGNXSSaMGE+nJVUeMzSsQMaqlk0YNJtKTq44Ym1cgYlRLJ40aTKQnVx0xNq9AxKiWTho1mEhPrjpibF6BiFEtnTRqMJGeXHXE2LwCEaNaOmnUYCI9ueqIsXkFIka1dNKowUR6ctURY/MKRIxq6aRRg4n05KojxuYViBjV0kmjBhPpyVVHjM0rEDGqpZNGDSbSk6uOGJtXIGJUSyeNGkykJ1cdMTavQMSolk4aNZhIT646YmxegYhRLZ00ajCRnlx1xNi8AhGjWjpp1GAiPbnqiLF5BSJGtXTSqMFEenLVEWPzCkSMaumkUYOJ9OSqI8bmFYgY1dJJowYT6clVR4zNKxAxqqWTRg0m0pOrjhibVyBiVEsnjRpMpCdXHTE2r0DEqJZOGjWYSE+uOmJsXoGIUS2dNGowkZ5cdcTYvAIRo1o6adRgIj256oixeQUiRrV00qjBRC5LrqNPbqZ8EGxnWkmMzSsQMaqlk0YNJrIyuR68tT2YsHXl05D71C5ibF6BiFEtnTRqMJEVyXXn4mCeU2+H3a/2EGPzCkSMaumkUYOJLE2ucW5tnbn8neRi8fuXL42zK9KrxhibVyBiVEsnjRpMZElyHV1Pc+pPPjMvfXXj2eS15z5b3Lj/xNi8AhGjWjpp1GAiF5PrftLhem5xXOvBW0kv7J0Qu9QyYmxegYhRLZ00ajCRC8n1+MLg7IelmybZ9bUfNL5DrSPG5hWIGNXSSaMGE7mYXL9ePRb/4Nc9uRwdMaqlk0YNJrKBmagHjuNUQCeNmmDiAiRXzyiR5miIUS2dNGowkZ5cdcTYvAIRo1o6adRgIuuS6+jjmzffj3I2xIQYm1cgYlRLJ40aTOTy5Dp6azyD/mzE2RVj8wpEjGrppFGDiVyaXI8vTBf/RHhTMSfG5hWIGNXSSaMGE7k0uXYHW28nva2jO9uDc4H2p33E2LwCEaNaOmnUYCKXVrl5czJp/v7209FeL8bYvAIRo1o6adRgIheS62i28Ofxhcmc+dlP8RFj8wpEjGrppFGDiSxZ/TNdtPj4wuDl8U+HA+9zOXJiVEsnjRpMZNm6xa0reUztDrau3h2Nvrq9PXgm9I61hhibVyBiVEsnjRpM5OI4V1rkZutqll1+b3EUZ/MKRIxq6aRRg4ksG6FPC9qMa6Bmpbp8Phe9C30lRrV00qjBRJbfW3xwcVoD9ZObN++G3KHWEWPzCkSMaumkUYOJrJoVkRZ0rqjTFRkxNq9AxKiWTho1mMjq+Vy3t0tro0ZHjM0rEDGqpZNGDSZyyUzUoxvbg604a89bYmxegYhRLZ00ajCRS1f/HF3fnk2RiJUYm1cgYlRLJ40aTGRpcn3y7y5f/s1sgD69zfjU1bC71DJibF6BiFEtnTRqMJElyXU/f0rsqWyA/sGlmB8TO4qzeQUiRrV00qjBRJY8tWx7MNg6fTqJrnytYnqb8Uy8txljbF6BiFEtnTRqMJGLybU7eHrc2XpzuuQnyS5fce3IiVEtnTRqMJEl6xZnpW2mcXV0+595cjlqYlRLJ40aTGRJcnlpmzlibF6BiFEtnTRqMJGL9bne9NI2c8TYvAIRo1o6adRgIhfHufYGg7M37979+K1BxCWcDTE2r0DEqJZOGjWYyJIqN29OStt4lyslxuYViBjV0kmjBhNZNhM1XbE48MnzOTE2r0DEqJZOGjWYyIrVP3fjrmxjibF5BSJGtXTSqMFE1j3j2omxeQUiRrV00qjBRHpy1RFj8wpEjGrppFGDiVycFfH+kq0/jnDoK8bmFYgY1dJJowYTWTIT9VTVGsUHb8U4NTXG5hWIGNXSSaMGE7nY53qrohRqWvAmxnkSMTavQMSolk4aNZjIknGun2wPBmc/KLx459JgsPUvguxSy4ixeQUiRrV00qjBRJY+tSwr0PUr35nMjLj7Xy/N6nVFR4zNKxAxqqWTRg0msvze4p28uOBg6/T25FmxsVYXjLF5BSJGtXTSqMFEVs2K+OTSwHKmePUYDzE2r0DEqJZOGjWYyCXzue58O+twbZ1+adlEid4TY/MKRIxq6aRRg4n0mah1xNi8AhGjWjpp1GAiPbnqiLF5BSJGtXTSqMFEenLVEWPzCkSMaumkUYOJ9OSqI8bmFYgY1dJJowYTebLk2h++KNqP9hJj8wpEjGrppFGDiTxRcj3c8eRyNidGtXTSqMFEniS5jt8denI5mxOjWjpp1GAiT5Jc+0NPLucExKiWTho1mMgTJNeTa8//nieXszkxqqWTRg0m8gTJdWv4xi1PLmdzYlRLJ40aTOTmyXVv+I0vPbmcExCjWjpp1GAiV02uhTrOT66df29UmlwHjuNUQCeNmmDiNkuukjrOt4avjjy5HGc96KRRE0zcSsn11Y3Tp09fmZV0vr09KCZXeq3oyeU4a0InjZpg4lZIrqPreVXBvHhzWpm+mFzH7ybXihXJ1TNKpDkaYlRLJ40aTGRJcu1O6wmeS3+9vT1YLEGfL/vx5HJOQIxq6aRRg4lcTK7DNKiu3LyxPe5oXS8rQf9w5/kfpf/15HJOQIxq6aRRg4lcTK7d/NLwwYW003W9pMM1nj0/IR3v6jMxNq9AxKiWTho1mMjF5y2+ORi8nP20Nxg8fbv8mT+eXI6AGNXSSaMGE1nyjOvB1jvZT/e3B1vPDga/uuTpsH616JyAGNXSSaMGE1mWXPl9xOSn5Erx5WWf9uRyTkCMaumkUYOJrEmuvPtVhSeXcwJiVEsnjRpMZE1ynVv+aU8u5wTEqJZOGjWYyOXJVdPlioIYm1cgYlRLJ40aTOTy5FpYrRghMTavQMSolk4aNZhIT646YmxegYhRLZ00ajCRnlx1xNi8AhGjWjpp1GAiPbnqiLF5BSJGtXTSqMFEls5E/c7NlO9vT35KeH/JfNR+E2PzCkSMaumkUYOJLEuuMuLtfcXYvAIRo1o6adRgIj256oixeQUiRrV00qjBRC6uuP74Zhl+tejIiVEtnTRqMJEneVJsHMTYvAIRo1o6adRgIj256oixeQUiRrV00qjBRK6WXJ9c8nEuR06MaumkUYOJXCG5jiaFneMkxuYViBjV0kmjBhNZm1wP3vJ7i/Qu9JUY1dJJowYTuTy5jm4/O54UceaDQPvTPmJsXoGIUS2dNGowkcuS66vr21lsPXUl2ikRozibVyBiVEsnjRpMZHVy3bk47m6dXXyARlTE2LwCEaNaOmnUYCIrkuso727FPMCVE2PzCkSMaumkUYOJLE2uTy5lobV15RMvFxFl8wpEjGrppFGDiVxMrmwSRD4o74Vu4mxegYhRLZ00ajCRFSuu80F5T644m1cgYlRLJ40aTGRpck0H5T254mxegYhRLZ00ajCRFX2uM29PfvHkirB5BSJGtXTSqMFELo5z5ZPmt5771JMrJcbmFYgY1dJJowYTWXZv8SifyvXU1f/tyRVl8wpEjGrppFGDiayYz/WVz+eaEGPzOiF3LlWuvJh7K1Nb3DidSrj13PTXw8HTvVrBQSeNGkxk/Rz69KoxZjy51uTozfxLb+vlmrcStQsb5y9MvjCTXxf+lU5DJ40aTKSvW6zDk2s9plmU8PLytw4OfrGw8d5g6+rowYXBM+OP9K3L5cmloqbKTT6bfnDq7TC700I8udZjL118kaTNXyd99kLqFN86OPhxceMk3M6N0sDaeif9xOML4//2Bzpp1GAia+tz5VPq4x3u8uRaiyR68rBJn9z5ztK3Dn7xreLG97ezvlfya9YF25v0vXoDnTRqMJGrVHNOO16eXM5KJNEzCZu9wuXiwlsHP/+l4sb3t7MAS5Lr3KiPXS5PLhWr1aE/un3Gk8tZk92Fga7CW1btblly9a/L5cmlwp/9U4cn14Ysmcacv2XUTjbOrxbH/+lhl8uTS0VVcn01+eH6FZ8VQe9CF8nGR8u7XNO3pmpnG8+N0O9mP/cLOmnUYCLLk+v29uTbMl3G+Fy/7kuviSfXBuxmU7Su1ryVq53b2MyKuL/dw9FVOmnUYCJLV/+8OZjeFbqf3lk8FXNBZ0+uDdgdrx4r+8ozb9nkmmycz/k69YN+drk8uVSUJFd27kwHGLIF2D387lsZT671Ofrj05fSr7ySWaT2rbHawsbplWO2+mfc5bp/MU21wPvfIHTSqMFEliRX+hX4q+aUS7tdvbvFszqeXBvy4GLleZO/ZdSWbJx1uQ7zJWgN7mdY6KRRg4lcTK77CyOrh4NB/+7xrIwn16YsTEUtvmXVLmycrftJXn36w4WJYV2GTho1mMjF5Npb/KZMemHnguxNG/Hk2pi96vMme2tObWHj8VLrfBXQbn86/XTSqMFELiRXOspV/II7LB2xiARPro05rE6uw4XkKmw8Xmq9Nz7x9voz0konjRpMZFk154WzJLmAXOPMOXCcjJ8NBr+88lvzr/ziW4NfS/7z3cE//l/Ze//wTxvax9DQSaMmmLiNkivqos4l0pxq7EVfYfnPwltpqYiKjfN1P7ve52o5mEhPrjo8udYi6Z9PRtr3CtNpFt5KV1yXbzxZ9+NXi20HE1k2zrVwQyg55Xycy1mJbBpzOqs0mwh4bulb6TVh+caTpdbjEfrkgz5C31IwkYv3FktuJJbcbowHT671eHBhVuZ0fNZMJzwU3zo4+H8LG+efmJXt8lkRrQYTuZhcizcS0+/Kc4H2p314cq3Jg4uTLMoXvM6mahXeStQubJwxq25zOC4ofi7oX9AkdNKowUQuJle6xvrc3Ct7PhPVWYfx43zsk9Kn58/cWwezZ/+ctUtj7VLrB5d89U+bwUSWrP7ZK3zH7Q1ivlj05GqOGNXSSaMGE1m14vrU2/n619vPlq+cjYYYm1cgYlRLJ40aTGRVlZu0XMTp06e3pyVHoiXG5hWIGNXSSaMGE1laWfDo+sCw9asR97jibF6BiFEtnTRqMJEV1ZwnD4mN/TGxozibVyBiVEsnjRpMZPUTNI4+uXnz/bsBd6WlxNi8AhGjWjpp1GAi/dk/dcTYvAIRo1o6adRgIj256oixeQUiRrV00qjBRHpy1RFj8wpEjGrppFGDifTkqiPG5hWIGNXSSaMGE+nJVYc3r+5D+zTQKtRgIj256vDk6j60TwOtQg0m0pOrDk+u7kP7NNAq1GAiPbnq8OTqPrRPA61CDSbSk6sOT67uQ/s00CrUYCI9uerw5Oo+tE8DrUINJtKTqw5Pru5D+zTQKtRgIj256vDk6j60TwOtQg0mcklyfXLj8oyXoq0Y4cnVfWifBlqFGkxkZXLdv2hrdPXneXdr48nVfWifBlqFGkxkVXI9vjDw5Mrw5Oo+tE8DrUINJrIqudLHZpz5zt0pnwbdqzbhydV9aJ8GWoUaTGRFcqWl6CN+3o/Fk6v70D4NtAo1mMiK5LKPyIscT67uQ/s00CrUYCKrkyveka15PLm6D+3TQKtQg4msvlr05BrjydV9aJ8GWoUaTOSSEfqXg+5Ia/Hk6j60TwOtQg0msiq5vNM1wZOr+9A+DbQKNZjIypmoR28Ntq74Q8s8ufoA7dNAq1CDiVxIruIUVJ+J6snVeWifBlqFGkykJ1cdnlzdh/ZpoFWowUQuJtel02Wc8eSKCLo5qKF9GmgVajCRXuWmDk+u7kP7NNAq1GAiPbnq8OTqPrRPA61CDSayaibqxzffNxW5Pr5xxetzRQTdHNTQPg20CjWYyJVW/0S9FsiTq/vQPg20CjWYyI2T6/iHO8Phb/1Vc3vWFjy5ug/t00CrUIOJXEyun6TFm39je7D1K9NSzhcXZ0U8ujbMeDXQfnJ4cnUf2qeBVqEGE7mYXPe3y+ZzFYp1Hb87fOGj0fFfDIdvBNpRDE+u7kP7NNAq1GAiS64Wd0uC61Shy3VveP699L+3hi+G2EsST67uQ/s00CrUYCJLkuvo5s2b30+uFr9zc8rC+sVJYu0Pv/Fl4/vI4snVfWifBlqFGkzkCSsLenL1Ero5qKF9GmgVajCRq83nquL4Xb9a7CN0c1BD+zTQKtRgIk80h/7Ru8Pnf7Tw6oHTdejmoIb2aaBVqAkmTphc94bD4TcWg8uTq/vQzUEN7dNAq1ATTNwayfXxty/PeGnx2vHe1785HL7wnidX/6Cbgxrap4FWoSaYuJWTqzCtq3y8/vhWPjuix5RI6z10c1BD+zTQKtRgIquSqzgfteJOYwRD9J5c3Yf2aaBVqMFELnn2z+DMd+5O+bRiu/5Pi/Dk6j60TwOtQg0msvp5i8UFP+V4cvURujmooX0aaBVqMJHVM1G33qn+VHKRmC+17v/yH0+u7kP7NNAq1GAiN5xDv59P5Hq40/tqEZ5c3Yf2aaBVqMFEVl8tLk2uJ9fSWhGjz3d6f7HoydUDaJ8GWoUaTOSSEfqXl30u6WxlvFAyFbVfeHJ1H9qngVahBhNZlVy1S67/Pq2J+vXX+97j8uTqA7RPA61CDSZy2UzUrSsL1W0ixJOr+9A+DbQKNZjI6hF6f8b1GE+u7kP7NNAq1GAiPbnq8OTqPrRPA61CDSayKrkunZ7njCdXRNDNQQ3t00CrUIOJ9Gdc1+HJ1X1onwZahRpMpCdXHZ5c3Yf2aaBVqMFEenLV4cnVfWifBlqFGkzk0uT6Kn3uz/tVZSIiwZOr+9A+DbQKNZjIJcl1+9n8vuLW1XD70z48uboP7dNAq1CDiaxOrutmTsRzKzwHqK94cnUf2qeBVqEGE1mZXGlpwa2zN29+/620OupKtbr6iSdX96F9GmgVajCRy6o55z2to6T3taxYV8/x5Oo+tE8DrUINJrIquXZtP2s35k6XJ1f3oX0aaBVqMJHV9blMNyvpgD0d7UiXJ1f3oX0aaBVqMJEr1UStLXnTZzy5ug/t00CrUIOJ9OSqw5Or+9A+DbQKNZhIv1qsw5Or+9A+DbQKNZhIH6Gvw5Or+9A+DbQKNZjIquQ6HAwGk6nztwc1Rel7jSdX96F9GmgVajCRlTNRk37W4FT6kOvvX/SZqLFBNwc1tE8DrUINJrIyudKnXE+Jd5TLk6sP0D4NtAo1mMjqdYtH04WLWzEvW/Tk6gG0TwOtQg0mcmmVm4+/ffny5ZfeD7Uv7cSTq/vQPg20CjWYSK8sWIcnV/ehfRpoFWowkZ5cdXhydR/ap4FWoQYT6clVhydX96F9GmgVajCRS0bo76SjXBNe6tsg/dGN04PB4KmzH5a8d+dS+taV8Z+cJtfCxkfXt+2Ni8Oe3X2lm4Ma2qeBVqEGE1mZXLe3e/2k2Nmf91zxrel8kK1s+m2SXAsb55tMpCS/9mumLt0c1NA+DbQKNZjIZXPoe5xc9s8rzLK1E9nSPDo4+NnCxntpbf4HFyYf7VuXy5tXc9Aq1GAil6xbHJx9/+6Ufj0A6PGFweDUB8kPn1xcqPe6l7ySXij+9cXxDNyDv/vnxY2TcDs3SgNr/NHHF/pWMpZuDmponwZahRpMZHWVm6xx9pTDaU8r7WHNdbpmVTISB+lPaZersPH97aw3lmyQXSTu9W5xFN0c1NA+DbQKNZjIlepz9Y7d2RLyYgWf5PdJDu1lWx18d2Hj+9tZuCWSzo362OXy5tUctAo1mMjq+lx9Ti5DEj9Vg1TjfLOzIvKN55Orf10ub17NQatQg4msHufqXUeinOrkyvudpcmV9cLG/+lhl8ubV3PQKtRgIquS6/GF/vUkSjmsKOFzdGN7cm/xoLjx3Aj9bg8HBOnmoIb2aaBVqMFEVs7nSjoUMZSIyIfhi+xm87my0oomuaYbm1kR97d7eFlNNwc1tE8DrUINJrJ6Dv2Di4PBU6cnnOlf88yoKFSdJddTV9PoNsk13Tif83XqB/3scnnzag5ahRpM5LI+V49nouYc7Zb/ZUd/fPrSdl5RcZpcduP0WjJb/TPuct1PU/7q4r/TVejmoIb2aaBVqMFEViVXIbj6mVxp16l6eD3tdD4zS67yjbMu12HFOqLOQjcHNbRPA61CDSZyyRz6rSt3+zqHfsyDxQn0c4yHtfLkKt84W/eT3nH8MJ/91Q/o5qCG9mmgVZhFwmEAACAASURBVKjBRC6ZQ79pOzzoCD//pcHgH/3psi1+PBj88tKNf/Gtwa+l6xr/wb9Jfvnu4J80sZsEdHNQQ/s00CrUBBO3enL18vrQsJde3y2/e3qYLoHKpFVsPF5qvTeeEbbXH2V0c1BD+zTQKtRgIqOdQ59m0bmababJVbFxXt1md5xch/1RRjcHNbRPA61CDSayapyrT6M2ZexVDXHtmYzKlv8kyVW1cb7uZ9f7XC2H9mmgVajBRFYlV9Kd6FnNqTmS3tTXyqqhZjdVJym1l91SzepzlW48WffjV4tth/ZpoFWowUQue1JsVpSql1TMnE/JJj+kU1AfvDW+REzrc1V1z8bzUsergJIP9ma9FN0c1NA+DbQKNZjIqhH6S6dPZ3OU+jmHfm9urtqk8MM4nx5cmK+Amt5hLG6cMV1q7bMi2g7t00CrUIOJXDIror8zUW3B5oXkymZu5VNL04vAX3yrIrlm1W0Ox9N2zwX/Q5qCbg5qaJ8GWoUaTGSUyVX46wrJNXn2T/6kn7SYc1ly2aXWDy756p82Q/s00CrUYCL9eYt1lEyC6z10c1BD+zTQKtRgIj256vDk6j60TwOtQg0m0pOrDk+u7kP7NNAq1GAilyfX40s9u6m4AZ5c3Yf2aaBVqMFE1iRX/5cv1uLJ1X1onwZahRpMpCdXHZ5c3Yf2aaBVqMFEenLV4cnVfWifBlqFGkykJ1cdnlzdh/ZpoFWowUR6ctXhydV9aJ8GWoUaTKQnVx2eXN2H9mmgVajBRHY4uehjpob2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJEdnkNPHzM1tE8DrUIN7dNAq1CDifTkag20TwOtQg3t00CrUIOJ9ORqDbRPA61CDe3TQKtQg4ksTa6jG5dO/8qfzMrQt3O4iz5mamifBlqFGtqngVahBhNZllw/GZf43LoyyS5PrhDQPg20CjW0TwOtQg0msiS5ZkXaJ0//8eQKAe3TQKtQQ/s00CrUYCIXk+t+0uM69fbduzfS/47zypMrBLRPA61CDe3TQKtQg4lcTK69SV8rfZLEOLo8uUJA+zTQKtTQPg20CjWYyIXkSp+L8/LsxyzEPLlCQPs00CrU0D4NtAo1mMiF5LIplUbXMyNPrjDQPg20CjW0TwOtQg0mcmlyZY/3OufJFQbap4FWoYb2aaBVqMFELk+udLh+6x1PriDQPg20CjW0TwOtQg0mctk4V8rhYPC1Dz25QkD7NNAq1NA+DbQKNZjI0nuLz8z/+rX/5skVANqngVahhvZpoFWowUSWz+c6++ns9+vZpFRPrsahfRpoFWponwZahRpMZMUcehtU1z25gkD7NNAq1NA+DbQKNZjIsnWLt7fngyr53ZOreWifBlqFGtqngVahBhNZXivizkufzf1+fduTq3FonwZahRrap4FWoQYT6fW5WgPt00CrUEP7NNAq1GAiPblaA+3TQKtQQ/s00CrUYCI9uVoD7dNAq1BD+zTQKtRgIj25WgPt00CrUEP7NNAq1GAiPblaA+3TQKtQQ/s00CrUYCI3Tq5H39sZDr/++pfKnVkP+pip4UwuQKtQQ/s00CrUYCI3Ta794ZhvcNFFHzM1mMhFaBVqaJ8GWoUaTGRZrYgyCvO57g2Hr/x0dPw3O8MXg+1qEfqYqcFELkKrUEP7NNAq1GAiN0yuW3li7Q/PvxdmRxehj5kaymMJtAo1tE8DrUINJnLxajEtP1+XXE+uDd+Y/wGAPmZqKI8l0CrU0D4NtAo1mMiSca60Qte5FT/uyaWD8lgCrUIN7dNAq1CDiSwboS8UF1zGwx1PLhWUxxJoFWponwZahRpMZOm9xdVroO4Pn/9R8bWDQNDHTE0obytAq1BD+zTQKtQEE7dScqU1nM+tElxJl+vVhRdD/Sn0MVMTytsK0CrU0D4NtAo1wcStllzJ9eIqna4nr5XN5wr1p9DHTE0obytAq1BD+zTQKtQEE7daco3uX778H2qD6/hdcE6Ejxg0CK1CDe3TQKtQg4k8wbrFpMdFBpefA81Bq1BD+zTQKtRgIjdPrkfX2ODyc6A5aBVqaJ8GWoUaTOTGyfVwZ/j8R8o9WRv6mKlBZc5Dq1BD+zTQKtRgIjdNriS4XliYDxEW+pipYW3OQatQQ/s00CrUYCI3TK4n18gqEWPoY6YG1mmhVaihfRpoFWowkRsmV9kM1NDQx0wN7dNAq1BD+zTQKtRgIjdLrqTLNWVxKmog6GOmhvJYAq1CDe3TQKtQg4ncLLke7nhyyaE8lkCrUEP7NNAq1GAivQ59a6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpM5JLk+vjbl2e89Fm4fVoR+pipoX0aaBVqaJ8GWoUaTGRlct3fXvbUsjZAHzM1tE8DrUIN7dNAq1CDiaxKrkJweXI1D+3TQKtQQ/s00CrUYCKrkmsvSasz37k75dOge7US9DFTQ/s00CrU0D4NtAo1mMiK5EofXPZM2D1ZG/qYqaF9GmgVamifBlqFGkxkRXI9vjDYeifsnqwNfczU0D4NtAo1tE8DrUINJrI6uVo4sjUPfczU0D4NtAo1tE8DrUINJrL6atGTKzC0TwOtQg3t00CrUIOJXDJC/3LQHVkf+pipoX0aaBVqaJ8GWoUaTGRVcnXgcpE+ZmponwZahRrap4FWoQYTuWwm6taVuyF3ZV3oY6aG9mmgVaihfRpoFWowkdUj9D4TNTC0TwOtQg3t00CrUIOJ9ORqDbRPA61CDe3TQKtQg4msSq5Lp+c548nVNLRPA61CDe3TQKtQg4n0KjetgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRqybXXa8s2DS0TwOtQg3t00CrUIOJrE6uo+9PC6KeftbvLTYP7dNAq1BD+zTQKtRgIiuT69BrogaG9mmgVaihfRpoFWowkavWRD3rV4tNQ/s00CrU0D4NtAo1mMhlNVHPfv/CYOtf3rg4GGy1cfU1fczU0D4NtAo1tE8DrUINJnJJTdRzo9FuVjEiSbGn29fl8nOgOWgVamifBlqFGkzk8pqoe1l+pTHWwk4XfczU0D4NtAo1tE8DrUINJnJ5TdTDcTX6w1YWpaePmRrap4FWoYb2aaBVqMFELk+u+9vZdWLyWwsvF+ljpob2aaBVqKF9GmgVajCRy6s555HVzjKD9DFTQ/s00CrU0D4NtAo1mMiqe4u72TjXLMA8uRqH9mmgVaihfRpoFWowkUtmRaRDW+Obi4etvLlIHzM1tE8DrUIN7dNAq1CDiVxShz5NqySzvvbBX1/wEfoA0D4NtAo1tE8DrUINJrJ69U+24iedEJHSxsfG0sdMDe3TQKtQQ/s00CrUYCKrV1zfuZgNcV3MgutqwF1aFfqYqaF9GmgVamifBlqFGkxkfZWbO5cvX/k0wJ6sDX3M1NA+DbQKNbRPA61CDSbSKwu2BtqngVahhvZpoFWowUQ2kFwHgaCPmZpQ3laAVqGG9mmgVagJJm6t5Prq5s33PxsdtfJa0b+9GoRWoYb2aaBVqMFELkmu28+OKwo+vnDqw3A7tDr0MVND+zTQKtTQPg20CjWYyOrkuj6phZrXjWgd9DFTQ/s00CrU0D4NtAo1mMjK5EpLC57699v5nK4WTqH3c6A5aBVqaJ8GWoUaTOSyas5Xk+5WOqfL63MFgfZpoFWooX0aaBVqMJHVK67TBT/j5PL6XEGgfRpoFWponwZahRpMZHWVm3RsK0+uvExXy6CPmRrap4FWoYb2aaBVqMFELq8smCeXV7kJAe3TQKtQQ/s00CrUYCI9uVoD7dNAq1BD+zTQKtRgIv1qsTXQPg20CjW0TwOtQg0mcskI/blpcu35CH0AaJ8GWoUa2qeBVqEGE1mVXIf5JNT8CUA+K6J5aJ8GWoUa2qeBVqEGE1mVXOkcrq230+Q6+i8Dn4kaAtqngVahhvZpoFWowURWzqFPyzlP8dU/AaB9GmgVamifBlqFGkxk9brFSSHndBWQr7gOAO3TQKtQQ/s00CrUYCKXVbl58FZaLWLr7AfB9mYt6GOmhvZpoFWooX0aaBVqMJFeE7U10D4NtAo1tE8DrUINJtKTqzXQPg20CjW0TwOtQg0m0pOrNdA+DbQKNbRPA61CDSZyMbm+ultGCys608dMDe3TQKtQQ/s00CrUYCIXkmtuNsQMX7fYOLRPA61CDe3TQKtQg4n05GoNtE8DrUIN7dNAq1CDiSxNrjOXF3ipfZPo6WOmhvZpoFWooX0aaBVqMJHlfa6tdj7Veh76mKmhfRpoFWponwZahRpMZMm9xU/eSi8Pn7rSvl7WPPQxU0P7NNAq1NA+DbQKNZjI8lkRdy5li37ebnV40cdMDe3TQKtQQ/s00CrUYCIr53NNwivkzqwHfczU0D4NtAo1tE8DrUINJnLJTNSjOxfT8DrT1vCij5ka2qeBVqGG9mmgVajBRC6fQ390I11zPWjnmmv6mKmhfRpoFWponwZahRpMZO3qn3F4bT3XviEv+pipoX0aaBVqaJ8GWoUaTOQq6xYfXPSZqAGgfRpoFWponwZahRpM5Ip9Lk+u5qF9GmgVamifBlqFGkzkSuNc7ZyZSh8zNbRPA61CDe3TQKtQg4lcklxftTm2Rn4ONAitQg3t00CrUIOJrEqur25stzq2Rn4ONAitQg3t00CrUIOJLE2uDsTWyM+BBqFVqKF9GmgVajCRJZUFOxFbIz8HGoRWoYb2aaBVqMFEVtTnan1sjfwcaBBahRrap4FWoQYTWZpcp37zZpH3fSZq09A+DbQKNbRPA61CDSbSa6K2BtqngVahhvZpoFWowUR6crUG2qeBVqGG9mmgVajBRC4k19G3F0s5ezXnENA+DbQKNbRPA61CDSbSn7fYGmifBlqFGtqngVahBhN5ouS6N3xVtR8bQB8zNaDKIrQKNbRPA61CDSbyJMn15JonlxBQZRFahRrap4FWoQYTeYLkevLa0JNLCKiyCK1CDe3TQKtQg4ncPLke7gw9uZSAKovQKtTQPg20CjWYyE2T6/iHw+ELr3lyCQFVFqFVqKF9GmgVajCRmybXw53zf3T8rieXEFBlEVqFGtqngVahBhO5cXL9wUcjTy4poMoitAo1tE8DrUINJvIk9xYrkusgEPQxUxPK2wrQKtTQPg20CjXBxHlytZZQ3laAVqGG9mmgVagJJs6Tq7WE8rYCtAo1tE8DrUJNMHEBkisU9DFTA6osQqtQQ/s00CrUYCI9uVoDqLIIrUIN7dNAq1CDifTkag2gyiK0CjW0TwOtQg0m0pOrNYAqi9Aq1NA+DbQKNZhIT67WAKosQqtQQ/s00CrUYCI9uVoDqLIIrUIN7dNAq1CDifTkag2gyiK0CjW0TwOtQg0m0pOrNYAqi9Aq1NA+DbQKNZhIT67WAKosQqtQQ/s00CrUYCK9Dn1roH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTKQnV2ugfRpoFWponwZahRpMpCdXa6B9GmgVamifBlqFGkykJ1droH0aaBVqaJ8GWoUaTGQDyXUQCPqYqQnlbQVoFWponwZahZpg4gIkVyjoY6aG9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZ5crYH2aaBVqKF9GmgVajCRnlytgfZpoFWooX0aaBVqMJGeXK2B9mmgVaihfRpoFWowkZsn1+f/ajj8+uvCXVkX+pipAVUWoVWooX0aaBVqMJEbJ9etYcaLyp1ZD/qYqeFMLkCrUEP7NNAq1GAiN02u/eH510fHfzEcvirdnXWgj5kaTOQitAo1tE8DrUINJnLD5HpybRxZ+8Pnf6TcnXWgj5kaymMJtAo1tE8DrUINJnLD5LqXJ1aSYG8od2cd6GOmhvJYAq1CDe3TQKtQg4ncMLn2JwNct7jLRfqYqaE8lkCrUEP7NNAq1GAiN0yuW7Pkwsbo6WOmhvJYAq1CDe3TQKtQg4ncLLmO3510tfaH3/iy8OZBIOhjpiaUtxWgVaihfRpoFWqCietRcjmOEw0BkstxHKdhPLkcx+kenlyO43SPje8tvjr5AVz/4zhOpHR4PpfjONHS4Tn0juNES4fXLTqOEy2b14oY0rUiHMeJlk2T65ivz+U4TrR0uCaq4zjR0uE69I7jRIsnl+M43cOTy3Gc7uHJ5ThO9/Dkchyne8ScXPfWmoz26CPFJr3j0fd20nvMhWX3x++OJ82ssR7f/Zbyxe8Oh+df2byqQW+1Rpxck3UAK3H8w9plTits0j/2yxMqcbtecrnfUibTJjddqdJjrfEm15PX1lkAsMICzRjXcN4bDl/56ej4b3YKU5If7qxZ/Mj9lpIE1+98OfpiZ9NaUj3WGm1yPUwucjy5TsqkyNH+8Px79vV76y6ucL9lJCdpdoreK+hdmR5rjTS5ki7y8IXXPLlOyPRPLv7t++uuZ3W/ZUzqds4qec7qS61Ej7VGmlwPd87/kTkdJq+99yi5hDz/h3nPPBt8Hv7Wn42yXnu+SPP4v6ernsabpLV+0kVQL8xvEiHF0/9WSR9B5TfbYvyxnlM8Q1MWkitWrbEm1x98tHBeJKfAf9rJjuML2XjoZPB5+Io5vuno2HST5BT4vfGvb0SeXMlljU2uJ9ee//PfNY0p30bid3rbsv+qy7pDZckVpdZIkytlMbmStpZ85Xw+Hg9Nfk1vRidfZ2n/IT+Jks+cf300+tvXsk3upefHl6NH17J7P13tdiso1Gl7uDM0LcW8KPC7n/0jo883HfrpEFl3KulBnX/lp9PXSpIrTq2eXFOSY/78R/kPb8zGGMa/5cd3MlQ6/vVe/g11z54lMTIZSZ5wb64xzTZS+I3oyQdJ5+gvx98BszgpS64otXpyTZk1v7mjOD6y4/9NPpK/k51AkxMi/W6MObmevFa4az/pgs1dRIr83sobagSknaN0MOqLnczn9Dpwbp5crFo9uaaMD2TK9FFsx//3f6bDnW/Mnwgp99JN5qvxR5tc6bVIxSWGbUwiv2lz/vof/nQUAfeGs2+AV6uTK06tnlxTHu5MxmrGh/bR9yaniT0FpiSbeHKlPHlt+h0+1TVhf66Jafz+TfZ/c75LrWxD7g1n3amJx5KrxTi1enJNKZwCj9LD/c3f/s9/u+PJtYzEU/6lv15ybe73+H+8Nj/201dmF9v7KydXNFo9uaYUut235gY+S8PJk8sMEJeyX31ZczK/X3xvndXcHWX2Fy9Nrji1enJNmX3DpaMz0wN6z3S7Cx/x5Eql2ZkPY6aa5nyJ/d6bn4jRR2Yj67PxwrJ7i1Fq9eSa8nByDz+79zI5oOkMvdnxnc5b2vcR+pTkby77ip5omltvp/E7PWqdaWInYHYXcHpqlSVXlFo9uaakwzQvfJTNQnoxezftdv+f16ZDnenGyX/SiUrpssc3Sr68onv4ZMWTgtOe2EfFEhIiv/vD82k1sC92IrCdzyBdWisiVq2eXFMe7pz/fXPLeTLe/DvZZtniiBezuclj0o/OnwKTTSLCDv3OT0XN5b1oGpzI7wZFC7vL3KqdcmLV6sk1JR3q/OK1fCFqwqN05d2//ii/I/3kP44ParYwNX15VDwFppvEw3SVTzG5JqVS5zfW+D3+/JvDaB71efz5bKV0ObFqjTi5isxu0jhN4H4bIVatnlxTYj0FQuF+GyFWrZ5cU2I9BULhfhshVq2eXFNiPQVC4X4bIVatnlxTYj0FQuF+GyFWrZ5cjuN0D08ux3G6hyeX4zjdw5PLcZzuEVNypWu6pqso9leZ7n78w53h8Lf+aumL2STn16f/D91aQqFifbX5loXVUl+kE8Bf+bJsk3xWfmRiN1K7YHF6Xk5OzXmZpad524ksuWYtZZVz4NG1koUthRdv5Qv0sl+m6/giTK711GY83JlPruNb0+p3C5vsR2p2fbUlFovJNS+z9DRvPbEll6kWUnsOJNunFQ/+Yq7KZ+HFdIl99lt22B/uRNewxqyrdvqhueRKmtzvfDlXGWG6yb3h8JWfFqtPRMHaahctztjPyubMyyw9zdtPdMk1+SZa4RyYVEeae6bK/IuTyjZ5tZd70bWrnHXV5tvNJ9fkKTamqtd0k1vTrldss5fWVVtisfjevMzS07z9RJZcvz39zl7hHJgdYLPp/IuFZff7Hetxy1hXbcqTa8//3lxjmXxuVsRjusm0amN85RvXVbtocUZeP2JeZulp3n4iS65X9yd94jWOU+mm+/mAwbTcbvZlFluHYMImam8N35j7mi9pasVNIk2uddSWBdaEe4ULwnmZnlytJT2o0zs1c8fJPslu4bjPqoEvvnhrllwvZl2EP09v6ywrp9RPNlCbPvqv5NmmSzcpPHs2CtZUuyTak39lPpvmZJae5i0mtuSa3qxaObkevVtSsTh/cfYFl/1z00J7S0pY9pP11T65lvRP52IpXYCX3q0//8pPqzapLB/dY9ZUu2BxRrHLNSez9DRvM9El1yjvea/YN04f/fuN4hGdvlhIruT1tNz358vKhveT9dVml9eFex/P/+U4+vNr7sVNzKPoo2FNtQsWZ9xa7HK9Ov1UyWnebuJLrrznvWpyff2bSRfqvYoXC8k1+Q6L85JmLbXZY+KLyTUuSfzFzuRG7cImT16L7jthXbVFizOKZ6WVWXqat5v4kivvea8+Hnl8q+T+8vjFQnJN6dgN5pOzrtrjdzOlxeSaBv+rpZukj8LpVOtSsKbagkVD4UK7KLP0NG8xESbXuOe9xp2U6iH6quTq2G2ak7Ou2v35WVoZ98y6hKwDW9wk6SR0qm1pWFNtweLcv2PP4kWZHRuijzG5nlxLvn1Wv7e4bFrErdlpUjYzKRrWVPtwZ/z1Xxiht8+iX9zk0bUYg2t9tdai+XfmbzqWyezWWRtjcmXfS5rkKsznWvqBPrOmWvvidNtZ00r/gYVNkib5/Eeh/p4WsabaeYvm37lXWA66KLNbZ22UyZXkzPnfX2NOn+kaFF6cm0M/fW/ZbMB+sqba0uSaXa2kaoubpI/N7tbNLxHrn7V2iuEMm0tWZulp3gHiTK6spsMKgzElY53zL86vW5y8V7ZkrN+sqzZnvq1MtM3dBMs3Sf7ZLnUIhKyrttTiaH7A8Np8161iSL/dxJlc4/krdedAcoBf+Kg4PavwYtI1mNWKSL/KBCLxHgAAAVJJREFUPoq1oMFaanPmkyu92/X6qFDl4NZkCma35knqWFdtqcX564B5maWnefuJNLnSUiD1x2kyJ/6FfNbpZLxl9uK0GNK4Bd7L33uxS6eAgrXVTjZ9Mf909oknr1m1dpNp4bPygcg+s7baOYvTFT9mgL4oc/6M7gqxJtdqVx9//8NZ6cjpOWBfHM3XRJ3UmhTvePtZX21GIblGx5nMuWWf402m66riTq7V1FqLZcm1ILNwRneDmJLrpOx3qjfdKVxtY/RVrSfX6tyKbfQqHK62Mfqq1pNrZR7uRLYYMRyutjF6q9aTa2X2IxtgCYirbYzeqvXkchyne3hyOY7TPTy5HMfpHp5cjuN0D08ux3G6hyeX4zjdw5PLcZzu4cnlOE738ORyHKd7eHI5jtM9PLkcx+kenlyO43QPTy7HcbqHJ5fjON3Dk8txnO7hyeU4Tvf4/54LYIUtuwV6AAAAAElFTkSuQmCC" alt="Equal-weighted mean 12-month CAR by number of grants. Labels below the bars give company-year counts." width="604.8" />
+<p class="caption">
+Equal-weighted mean 12-month CAR by number of grants. Labels below the
+bars give company-year counts.
+</p>
+</div>
+<p>Mean CAR rises across the groups in Figure 2, from 2.32% to 3.33% to
+4.96%. The highest group exceeds the lowest by 2.64 percentage points.
+Other firm characteristics can contribute to the gap. Larger firms, for
+example, may have more resources to file patent applications and
+different exposures to market movements.</p>
+<div style="page-break-after: always;"></div>
+<div id="how-much-do-the-return-distributions-overlap" class="section level3 unnumbered">
+<h3 class="unnumbered">How much do the return distributions
+overlap?</h3>
+<p>P25 and P75 in Table 6 bound the middle half of each group’s returns.
+Median CAR rises across the groups, as mean CAR does.</p>
 <table>
-<caption>
-Citation regressions. CAR is in decimal units.
-</caption>
+<caption>Within-group quartiles of 12-month CAR (%).</caption>
 <thead>
-<tr>
-<th style="text-align:left;">
-Term
-</th>
-<th style="text-align:right;">
-<ol style="list-style-type: decimal">
-<li>Quantity
-</th>
-<th style="text-align:right;">
-<ol start="2" style="list-style-type: decimal">
-<li>Quantity and citations
-</th>
+<tr class="header">
+<th align="left">Patent group</th>
+<th align="right">Company-years</th>
+<th align="right">P25</th>
+<th align="right">Median</th>
+<th align="right">P75</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align:left;">
-Log(1 + patent count)
-</td>
-<td style="text-align:right;">
-0.0182
-</td>
-<td style="text-align:right;">
-0.0183
-</td>
+<tr class="odd">
+<td align="left">1 patent</td>
+<td align="right">3305</td>
+<td align="right">-25.54</td>
+<td align="right">-1.77</td>
+<td align="right">24.01</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Mean six-month citations per patent
-</td>
-<td style="text-align:right;">
-</td>
-<td style="text-align:right;">
--0.0207
-</td>
+<tr class="even">
+<td align="left">2-5 patents</td>
+<td align="right">4642</td>
+<td align="right">-23.81</td>
+<td align="right">0.79</td>
+<td align="right">26.28</td>
 </tr>
-<tr>
-<td style="text-align:left;">
-Firm size
-</td>
-<td style="text-align:right;">
--0.0081
-</td>
-<td style="text-align:right;">
--0.0081
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Operating profitability
-</td>
-<td style="text-align:right;">
-0.0162
-</td>
-<td style="text-align:right;">
-0.0161
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Grant-year indicators
-</td>
-<td style="text-align:right;">
-Yes
-</td>
-<td style="text-align:right;">
-Yes
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Company-years
-</td>
-<td style="text-align:right;">
-12,936
-</td>
-<td style="text-align:right;">
-12,936
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-R-squared
-</td>
-<td style="text-align:right;">
-0.0159
-</td>
-<td style="text-align:right;">
-0.0160
-</td>
+<tr class="odd">
+<td align="left">6+ patents</td>
+<td align="right">6723</td>
+<td align="right">-15.21</td>
+<td align="right">3.17</td>
+<td align="right">22.30</td>
 </tr>
 </tbody>
-</table></li>
-</ol></li>
-</ol>
-<p>The average citation coefficient is -0.0207 with a conventional OLS
-p-value of 0.45. Its 95 percent confidence interval [-0.0743, 0.0330]
-includes zero. The patent-count coefficient changes from 0.0182 to
-0.0183 when we add citations.</p>
+</table>
+<div class="figure" style="text-align: center">
+<img role="img" aria-label="Central return distributions by grant count. Boxes and whiskers use all observations. Individual outlying points are hidden for legibility." src="data:image/png;base64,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" alt="Central return distributions by grant count. Boxes and whiskers use all observations. Individual outlying points are hidden for legibility." width="595.2" />
+<p class="caption">
+Central return distributions by grant count. Boxes and whiskers use all
+observations. Individual outlying points are hidden for legibility.
+</p>
 </div>
-<div id="discussion-and-conclusion" class="section level2">
-<h2>Discussion and Conclusion</h2>
-<p>More granted patents are associated with higher subsequent CAR in the
-matched patent sample. We find little evidence that early citations add
-explanatory power after accounting for patent quantity and the controls.
-A six-month window can miss influence that develops slowly, and
-patent-company matching can introduce measurement error. We also assume
-a six-month financial reporting lag when comparing firms. These
-estimates describe associations for company-years with matched patents
-and usable stock returns. A test of mispricing would need to separate
-expected risk compensation from the return differences observed
-here.</p>
+<p>In Figure 3, the middle half of returns runs from -25.5% to 24.0% for
+one grant and from -15.2% to 22.3% for six or more. Both ranges cross
+zero and overlap substantially. The upper quartile for six or more
+grants is lower than for two to five. These distributions give little
+basis for ordering two individual companies’ future returns by patent
+count.</p>
+<div style="page-break-after: always;"></div>
 </div>
-<div id="data-sources-and-reproduction" class="section level2">
-<h2>Data Sources and Reproduction</h2>
-<p>Sources are <em>US Patents by WRDS</em> (Patents, Compustat Link, and
-Citations), S&amp;P Global Market Intelligence’s <em>Compustat North
-America</em>, and CRSP’s <em>U.S. Stock and Indexes</em> and
-<em>CRSP/Compustat Merged</em>, accessed through WRDS.</p>
-<p>Both R Markdown files reproduce the post-merge sample counts,
-estimates, tables, and figures from the same company-year RDS. The
-upstream patent and link counts come from Part A’s preparation
-report.</p>
+<div id="regression-specification" class="section level3 unnumbered">
+<h3 class="unnumbered">Regression specification</h3>
+<p>We estimate three regressions on the same company-years. The first
+uses only the log of one plus the grant count as a predictor. In the
+second, we add log assets and operating profitability. In the third, we
+add grant-year indicators, giving each cohort its own intercept.</p>
+<p><span class="math display">\[CAR_{i,t}=\alpha+\beta\log(1+P_{i,t})+\gamma_1\log(Assets_{i,t})
++\gamma_2 Profitability_{i,t}+\lambda_t+\varepsilon_{i,t}.\]</span></p>
+<table>
+<caption>Quantity models on the same company-years. Conventional OLS
+standard errors are in parentheses.</caption>
+<colgroup>
+<col width="26%" />
+<col width="19%" />
+<col width="25%" />
+<col width="28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Term</th>
+<th align="left">Quantity only</th>
+<th align="left">+ Financial controls</th>
+<th align="left">+ Grant-year indicators</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Intercept</td>
+<td align="left">0.0225 (0.0086)</td>
+<td align="left">0.0908 (0.0177)</td>
+<td align="left">0.1238 (0.0221)</td>
+</tr>
+<tr class="even">
+<td align="left">Log(1 + grants)</td>
+<td align="left">0.0075 (0.0034)</td>
+<td align="left">0.0158 (0.0037)</td>
+<td align="left">0.0173 (0.0037)</td>
+</tr>
+<tr class="odd">
+<td align="left">Log assets</td>
+<td align="left"></td>
+<td align="left">-0.0120 (0.0025)</td>
+<td align="left">-0.0141 (0.0025)</td>
+</tr>
+<tr class="even">
+<td align="left">Profitability</td>
+<td align="left"></td>
+<td align="left">0.0067 (0.0152)</td>
+<td align="left">0.0159 (0.0151)</td>
+</tr>
+<tr class="odd">
+<td align="left">Grant-year indicators</td>
+<td align="left">No</td>
+<td align="left">No</td>
+<td align="left">Yes</td>
+</tr>
+<tr class="even">
+<td align="left">Company-years</td>
+<td align="left">14,670</td>
+<td align="left">14,670</td>
+<td align="left">14,670</td>
+</tr>
+<tr class="odd">
+<td align="left">R-squared</td>
+<td align="left">0.0003</td>
+<td align="left">0.0022</td>
+<td align="left">0.0311</td>
+</tr>
+</tbody>
+</table>
+<p>The quantity coefficient in Table 7 rises from 0.00753 without
+controls to 0.01728 with financial controls and grant-year indicators.
+All three models use the same observations, so sample composition stays
+fixed across the columns. The final estimate has a conventional standard
+error of 0.00365.</p>
+<p>Each grant cohort has its own holding period. Mean CAR is -9.38% for
+the 2017 cohort and 25.88% for the 2019 cohort, whose window ends in
+June 2021. The year indicators allow a different intercept for each
+grant cohort. Firms in the same year can still differ in their exposure
+to industry or market risk. The final model explains 3.1% of the
+variation in CAR in this sample.</p>
+<div style="page-break-after: always;"></div>
+</div>
+<div id="economic-magnitude" class="section level3 unnumbered">
+<h3 class="unnumbered">Economic magnitude</h3>
+<p>The coefficient is measured in decimal CAR per unit of <span class="math inline">\(\log(1+P)\)</span>. A change in grant count from
+four to nine doubles <span class="math inline">\(1+P\)</span>, from five
+to ten. Holding log assets, profitability and grant year fixed, the
+fitted difference is</p>
+<p><span class="math display">\[100\,\widehat\beta[\log(10)-\log(5)]
+= 100\,\widehat\beta\log(2)
+= \text{1.20 percentage points}.\]</span></p>
+<p>The conventional 95% interval for the four-to-nine fitted difference
+is 0.70 to 1.69 percentage points. It reflects sampling uncertainty
+under the OLS assumptions.</p>
+<p>An additional grant changes log quantity more for a company with one
+patent than for one with twenty. Table 8 applies the same coefficient at
+different starting counts. The four-to-nine comparison represents five
+additional grants.</p>
+<table>
+<caption>Fitted differences at fixed controls using the adjusted
+quantity model.</caption>
+<thead>
+<tr class="header">
+<th align="right">From (grants)</th>
+<th align="right">To (grants)</th>
+<th align="right">Change in log count</th>
+<th align="right">Fitted CAR (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">0.405</td>
+<td align="right">0.70</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">9</td>
+<td align="right">0.693</td>
+<td align="right">1.20</td>
+</tr>
+<tr class="odd">
+<td align="right">20</td>
+<td align="right">21</td>
+<td align="right">0.047</td>
+<td align="right">0.08</td>
+</tr>
+</tbody>
+</table>
+<p>Table 8 compares fitted CAR at different grant counts while holding
+the financial controls and grant year fixed. Figure 2 shows the average
+company-year CAR in each grant-count group without regression controls.
+Both comparisons describe associations in the observed sample. A causal
+estimate would require variation in patent grants independent of other
+drivers of returns.</p>
+<div style="page-break-after: always;"></div>
+</div>
+</div>
+<div id="two-sensitivity-checks" class="section level2" number="3.3">
+<h2><span class="header-section-number">3.3</span> Two sensitivity
+checks</h2>
+<p>Table 9 varies the return window and the treatment of patents linked
+to more than one company in separate checks. All three regressions in
+Table 9 use the same specification, with the log of one plus the grant
+count, log assets, profitability and grant-year indicators.</p>
+<table>
+<caption>Adjusted log-grant coefficients under two alternative sample
+rules.</caption>
+<thead>
+<tr class="header">
+<th align="left">Sample</th>
+<th align="right">N</th>
+<th align="right">Estimate</th>
+<th align="right">SE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Main (12 full months)</td>
+<td align="right">14670</td>
+<td align="right">0.01728</td>
+<td align="right">0.00365</td>
+</tr>
+<tr class="even">
+<td align="left">Allow complete shorter windows</td>
+<td align="right">15416</td>
+<td align="right">0.01879</td>
+<td align="right">0.00363</td>
+</tr>
+<tr class="odd">
+<td align="left">Exclude multiple-link company-years</td>
+<td align="right">13637</td>
+<td align="right">0.01867</td>
+<td align="right">0.00417</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Return-window sensitivity.</strong> We add 746 company-years
+with complete shorter return windows that end at delisting. The
+coefficient rises from 0.01728 to 0.01879. The baseline uses a common
+12-month window.</p>
+<p><strong>Multiple-company links.</strong> We exclude company-years
+with at least one patent linked to more than one company. This removes
+1,033 observations and gives a coefficient of 0.01867. The check uses
+the multiple-company links recorded in the source. Missing links and
+incorrect single-company links can still affect the estimates.</p>
+<p>These checks address two rules used to construct the samples.
+Differences in industry exposure, correlation across observations for
+the same company and measurement errors shared by the samples remain
+possible concerns.</p>
+<div style="page-break-after: always;"></div>
+</div>
+</div>
+<div id="early-patent-citations-and-future-returns" class="section level1" number="4">
+<h1><span class="header-section-number">4</span> Early Patent Citations
+and Future Returns</h1>
+<div id="measuring-early-attention" class="section level2" number="4.1">
+<h2><span class="header-section-number">4.1</span> Measuring early
+attention</h2>
+<p>We count references from later patents to U.S. target patents. Each
+distinct citing patent in the WRDS extract counts once per target. The
+citing patent must have been granted after the target’s grant date and
+no later than six calendar months after that date. We use the citing
+grant date to approximate when the reference became public.</p>
+<p>For example, a target granted on March 15, 2018 has a window from
+March 16 through September 15. Two distinct citing patents granted on
+those dates yield two citations. Duplicate records of either citing
+patent count once.</p>
+<p>We average citations across all of a company’s linked grants in the
+year, giving each patent equal weight. If one patent receives two
+eligible citations and another receives zero over a complete window, the
+company-year average is one. We include this measure per grant alongside
+patent quantity.</p>
+<p>The company-year average is available only when every linked patent
+has complete coverage. Averaging only the patents with known counts
+could favor better-tracked inventions. Patents with complete windows and
+no qualifying citations contribute zeros to this sparse measure.</p>
+<div style="page-break-after: always;"></div>
+</div>
+<div id="coverage-and-the-common-sample" class="section level2" number="4.2">
+<h2><span class="header-section-number">4.2</span> Coverage and the
+common sample</h2>
+<p>The citation extract ends in December 2019, so late-2019 grants lack
+a full six-month follow-up. We exclude the entire 2019 grant cohort from
+the citation analysis.</p>
+<table>
+<caption>Citation coverage. Counts are company-years. The 2019 cohort
+contributes zero observations to the citation analysis.</caption>
+<colgroup>
+<col width="14%" />
+<col width="15%" />
+<col width="35%" />
+<col width="34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Grant year</th>
+<th align="right">Main sample</th>
+<th align="right">Complete citation coverage</th>
+<th align="right">With an eligible citation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2011</td>
+<td align="right">1,517</td>
+<td align="right">1,517</td>
+<td align="right">359</td>
+</tr>
+<tr class="even">
+<td align="left">2012</td>
+<td align="right">1,550</td>
+<td align="right">1,550</td>
+<td align="right">392</td>
+</tr>
+<tr class="odd">
+<td align="left">2013</td>
+<td align="right">1,637</td>
+<td align="right">1,637</td>
+<td align="right">368</td>
+</tr>
+<tr class="even">
+<td align="left">2014</td>
+<td align="right">1,633</td>
+<td align="right">1,633</td>
+<td align="right">380</td>
+</tr>
+<tr class="odd">
+<td align="left">2015</td>
+<td align="right">1,627</td>
+<td align="right">1,627</td>
+<td align="right">356</td>
+</tr>
+<tr class="even">
+<td align="left">2016</td>
+<td align="right">1,601</td>
+<td align="right">1,601</td>
+<td align="right">354</td>
+</tr>
+<tr class="odd">
+<td align="left">2017</td>
+<td align="right">1,657</td>
+<td align="right">1,657</td>
+<td align="right">391</td>
+</tr>
+<tr class="even">
+<td align="left">2018</td>
+<td align="right">1,714</td>
+<td align="right">1,714</td>
+<td align="right">386</td>
+</tr>
+<tr class="odd">
+<td align="left">2019</td>
+<td align="right">1,734</td>
+<td align="right">0</td>
+<td align="right">N/A</td>
+</tr>
+</tbody>
+</table>
+<p>Table 10 shows that 1,734 main-sample observations are in the
+excluded 2019 cohort. Earlier cohorts contribute 12,936 observations
+from 3,146 companies. Of these company-years, 2,986, or 23.1%, contain
+at least one patent with a qualifying early reference. The other 9,950
+have a valid zero under the six-month definition.</p>
+<p>The share is calculated among company-years with complete coverage.
+The regression averages citations per patent and includes grant count
+separately.</p>
+<div style="page-break-after: always;"></div>
+</div>
+<div id="does-citation-intensity-add-information" class="section level2" number="4.3">
+<h2><span class="header-section-number">4.3</span> Does citation
+intensity add information?</h2>
+<p>We fit the adjusted quantity model on the 12,936 citation-eligible
+company-years and then add mean six-month citations per linked patent,
+<span class="math inline">\(C_{i,t}\)</span>. Both models use the same
+company-year keys, size and profitability controls, and grant-year
+indicators.</p>
+<p><span class="math display">\[\begin{aligned}
+CAR_{i,t}={}&amp;\alpha+\beta\log(1+P_{i,t})+\delta C_{i,t} \\
+&amp;+\gamma_1\log(Assets_{i,t})+\gamma_2
+Profitability_{i,t}+\lambda_t+\varepsilon_{i,t}.\end{aligned}\]</span></p>
+<table>
+<caption>Citation models on the same company-years. Both control for log
+assets, profitability and grant year. Conventional OLS standard errors
+are in parentheses.</caption>
+<thead>
+<tr class="header">
+<th align="left">Term</th>
+<th align="left">Baseline</th>
+<th align="left">+ Early citations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Intercept</td>
+<td align="left">0.0796 (0.0206)</td>
+<td align="left">0.0801 (0.0206)</td>
+</tr>
+<tr class="even">
+<td align="left">Log(1 + grants)</td>
+<td align="left">0.0182 (0.0035)</td>
+<td align="left">0.0183 (0.0035)</td>
+</tr>
+<tr class="odd">
+<td align="left">Log assets</td>
+<td align="left">-0.0081 (0.0024)</td>
+<td align="left">-0.0081 (0.0024)</td>
+</tr>
+<tr class="even">
+<td align="left">Profitability</td>
+<td align="left">0.0162 (0.0146)</td>
+<td align="left">0.0161 (0.0146)</td>
+</tr>
+<tr class="odd">
+<td align="left">Mean early citations</td>
+<td align="left"></td>
+<td align="left">-0.0207 (0.0274)</td>
+</tr>
+<tr class="even">
+<td align="left">Company-years</td>
+<td align="left">12,936</td>
+<td align="left">12,936</td>
+</tr>
+<tr class="odd">
+<td align="left">R-squared</td>
+<td align="left">0.01595</td>
+<td align="left">0.01599</td>
+</tr>
+</tbody>
+</table>
+<p>On the common sample in Table 11, the quantity coefficient moves from
+0.01818 to 0.01830 when citations enter. The full-sample coefficient of
+0.01728 also includes the 2019 cohort. A comparison with that estimate
+would combine a change in specification with a change in sample.</p>
+<p>The citation coefficient is -0.02066. Adding citations moves
+in-sample <span class="math inline">\(R^2\)</span> from 0.01595 to
+0.01599, a small gain in fit.</p>
+<div style="page-break-after: always;"></div>
+<div id="how-precise-is-the-citation-estimate" class="section level3 unnumbered">
+<h3 class="unnumbered">How precise is the citation estimate?</h3>
+<p>Holding grant count, financial controls and grant year fixed, one
+more six-month citation per patent on average corresponds to a fitted
+CAR difference of -2.07 percentage points. Fewer than one in four
+company-years has any qualifying citations.</p>
+<div class="figure" style="text-align: center">
+<img role="img" aria-label="Conventional 95% OLS interval for one additional average six-month citation per patent. The dashed line marks zero." src="data:image/png;base64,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" alt="Conventional 95% OLS interval for one additional average six-month citation per patent. The dashed line marks zero." width="576" />
+<p class="caption">
+Conventional 95% OLS interval for one additional average six-month
+citation per patent. The dashed line marks zero.
+</p>
+</div>
+<p>The interval in Figure 4 runs from -7.43 to 3.30 percentage points,
+with a conventional two-sided <span class="math inline">\(p\)</span>-value of 0.45. The interval includes
+both negative and positive associations.</p>
+<p>These estimates concern citations in the first six months. Citations
+accumulated over several years could yield a different result.</p>
+<div style="page-break-after: always;"></div>
+</div>
+</div>
+</div>
+<div id="discussion" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> Discussion</h1>
+<p><strong>Sample coverage.</strong> Our results concern companies with
+identified grants. Table 3 includes 25,451 company-years with usable
+returns and no matched patent. These may be nonpatenting firms or firms
+whose patents the links missed. The comparison cannot establish how a
+firm’s returns change when it starts patenting.</p>
+<p><strong>Interpreting the return difference.</strong> Industry
+exposure could explain some of the return difference. Firms that patent
+heavily may be especially sensitive to changes in demand or financing
+conditions. Each month, we subtract the same value-weighted market
+return from every security. The grant-year indicators account for common
+differences across cohorts. A risk premium, an omitted firm
+characteristic or a gradual price response to patent news could each
+produce the positive association. Distinguishing mispricing from risk
+would require a richer risk benchmark or a design that isolates the
+price response to innovation news.</p>
+<p><strong>Measuring early citations.</strong> We date a reference by
+the citing patent’s grant. The reference may have appeared earlier in a
+published application. The short window omits citations in patents
+granted more than six months later. Citation practices may also differ
+across patent types.</p>
+<p><strong>Statistical uncertainty.</strong> We report conventional OLS
+standard errors from <code>summary(lm())</code>. Errors may be
+correlated across years for the same company or across firms exposed to
+the same industry shock. Either form of dependence can affect
+conventional standard errors. The overlapping distributions in Figure 3
+show how much individual returns vary within each patent group. Figure 4
+shows uncertainty around the estimated citation coefficient.</p>
+<div style="page-break-after: always;"></div>
+</div>
+<div id="conclusion" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Conclusion</h1>
+<p>Among company-years with matched grants and 12 usable monthly
+returns, those with more grants earned higher subsequent market-adjusted
+returns on average. The association remains positive after controlling
+for size, operating profitability and grant year. Holding those controls
+fixed, fitted CAR is 1.20 percentage points higher at nine grants than
+at four. The grant-count coefficient remains positive in both
+sensitivity checks. One adds complete shorter return windows ending at
+delisting. The other excludes company-years with at least one patent
+linked to more than one company.</p>
+<p>Adding mean six-month citations per patent barely changes the
+grant-count coefficient on the common 2011–2018 sample. The 95%
+confidence interval for the citation coefficient includes zero and spans
+sizable differences in both directions. The sample provides clearer
+evidence of an association between grant counts and subsequent returns
+than of an additional association with early citations.</p>
+<p><strong>Knit from the merged data.</strong> Place
+<code>part_abc_company_year_candidates.rds</code> in the same folder as
+both R Markdown files and knit each in a fresh R session. If the panel
+is stored elsewhere, set <code>merged_rds</code> to the panel file’s
+path in both R Markdown files. Both files build their samples from the
+panel, fit OLS models and use <code>confint()</code> to compute
+conventional confidence intervals. Tables and figures multiply decimal
+values by 100 when reporting percentages or percentage points.</p>
+<p><strong>Rebuild from WRDS exports.</strong> In the report, set
+<code>rebuild_raw: true</code> and point <code>raw_dir</code> to the
+folder containing the eight original inputs. The setup chunk lists their
+filenames.</p>
+<ul>
+<li><strong>WRDS US Patents.</strong> Patent grants, patent-to-company
+links, and patent citations.</li>
+<li><strong>Compustat.</strong> Annual company fundamentals.</li>
+<li><strong>CRSP and CCM.</strong> Monthly stock returns, monthly market
+returns, dated company-to-security links, and delisting data.</li>
+</ul>
+<p>The report saves the rebuilt panel to <code>panel_output</code>,
+which defaults to <code>panel_from_raw.rds</code>. To regenerate the
+poster with this panel, set the poster’s <code>merged_rds</code> to that
+file. The rebuild checks for duplicate keys and verifies that each CAR
+uses a complete return window. It also checks that the citation export
+contains records for each expected month. Full citation coverage still
+depends on the original export. Knit with XeLaTeX and the R packages
+<code>rmarkdown</code>, <code>knitr</code>, <code>ggplot2</code>,
+<code>tidyr</code> and <code>dplyr</code> 1.1 or later. The poster uses
+the Latin Modern Sans font files from the TeX distribution. Raw mode
+also uses <code>readr</code> and <code>lubridate</code>.</p>
+<div style="page-break-after: always;"></div>
+</div>
+<div id="references" class="section level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<p>Hall, B. H., Jaffe, A., and Trajtenberg, M. (2005). Market value and
+patent citations. <em>RAND Journal of Economics</em>, 36(1), 16–38. <a href="https://www.jstor.org/stable/1593752">Published article</a>.</p>
+<p>Hirshleifer, D., Hsu, P.-H., and Li, D. (2013). Innovative efficiency
+and stock returns. <em>Journal of Financial Economics</em>, 107(3),
+632–654. <a href="https://doi.org/10.1016/j.jfineco.2012.09.011">Journal
+article</a>.</p>
+<p>Kogan, L., Papanikolaou, D., Seru, A., and Stoffman, N. (2017).
+Technological innovation, resource allocation, and growth. <em>Quarterly
+Journal of Economics</em>, 132(2), 665–712. <a href="https://doi.org/10.1093/qje/qjw040">Journal article</a>.</p>
+<p><strong>Data sources</strong></p>
+<p>Wharton Research Data Services. <em>US Patents by WRDS</em>. Patents,
+Compustat Link, and Citations tables. Patent grants and company links
+were extracted in November 2026. Identifiers and patent grant dates
+provide the basis for the counts and six-month citation windows. <a href="https://wrds-www.wharton.upenn.edu/pages/analytics/wrds-us-patents/">WRDS
+database description</a>.</p>
+<p>S&amp;P Global Market Intelligence. <em>Compustat North America,
+Fundamentals Annual</em>. Financial statements accessed through WRDS.
+The study uses a previously saved Compustat extract with an unrecorded
+download date.</p>
+<p>Center for Research in Security Prices. <em>CRSP U.S. Stock and
+Indexes</em> and <em>CRSP/Compustat Merged Database</em>. Monthly stock
+and value-weighted market returns, delisting data and link history
+accessed through WRDS. The return analysis covers July 2012 through June
+2021.</p>
 </div>
 
 
